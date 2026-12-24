@@ -27,6 +27,13 @@ const connectDB = async () => {
       logInfo("Database was empty — seeded demo restaurant and menu items");
     }
   }
+
+  // Idempotent: adds restaurant slugs and the Zafraan demo restaurant when
+  // they are missing. Never touches users, orders or existing menu items.
+  const { ensureDemoRestaurants } = await import("./demoRestaurants.js");
+  if (await ensureDemoRestaurants()) {
+    logInfo("Added the Zafraan demo restaurant and its menu");
+  }
 };
 
 export default connectDB;

@@ -1,5 +1,6 @@
 import { pathToFileURL } from "url";
 import prisma from "./prisma.js";
+import { ensureDemoRestaurants } from "./demoRestaurants.js";
 
 // Seeds the menu data (restaurant + items + sample orders) into the database.
 // Exported so the server can auto-seed an empty DB on startup, and reused by
@@ -341,6 +342,9 @@ export const seedDatabase = async () => {
       { restaurantId, total_amount: 25.75, status: "on the way", items: [] },
     ],
   });
+
+  // Step 4: add slugs and the second demo restaurant (Zafraan) with its menu.
+  await ensureDemoRestaurants();
 };
 
 // CLI entry point: run with `npm run seed` (from the server folder).
