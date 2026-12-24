@@ -2,9 +2,11 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { useCart } from "../../context/CartContext";
+import { useAuth } from "../../context/AuthContext";
 import useFetch from "../../hooks/useFetch";
 import BackBtn from "../../components/BackBtn";
 import "../../styles/checkout.css";
+import "../../styles/pages.css";
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 
@@ -33,16 +35,26 @@ const maskCardNumber = (value) => {
 // ── payment method definitions ────────────────────────────────────────────────
 
 const PAYMENT_METHODS = [
-  { id: "cash", label: "Cash on Delivery", icon: "💵" },
-  { id: "card", label: "Credit / Debit Card", icon: "💳" },
-  { id: "paypal", label: "PayPal", icon: "🅿️" },
+  { id: "cash", label: "Cash on Delivery", icon: "€" },
+  { id: "card", label: "Credit / Debit Card", icon: "▭" },
+  { id: "paypal", label: "PayPal", icon: "P" },
 ];
 
 // ── component ─────────────────────────────────────────────────────────────────
 
 const Checkout = () => {
   const navigate = useNavigate();
-  const { cartItems } = useCart();
+  const { cartItems, clearCart } = useCart();
+  const { user, isChecking, refreshUser } = useAuth();
+
+  // Ordering needs an account: send visitors to log in, then bring them back
+  useEffect(() => {
+    if (isChecking || user) return;
+    toast.info("Please log in to place your order.", {
+      toastId: "login-required",
+    });
+    navigate("/login", { replace: true, state: { from: "/checkout" } });
+  }, [isChecking, user]);
 
   // Form state
   const [address, setAddress] = useState("");
@@ -60,7 +72,8 @@ const Checkout = () => {
 
   const onOrderSuccess = () => {
     localStorage.setItem("deliveryAddress", address);
-    toast.success("🎉 Order placed! Get ready for your food.");
+    clearCart();
+    toast.success("Order placed! Get ready for your food.");
     navigate("/order-tracking");
   };
 
@@ -72,7 +85,14 @@ const Checkout = () => {
   useEffect(() => () => cancelFetch(), []);
 
   useEffect(() => {
-    if (error) toast.error("Could not place order. Please try again.");
+    if (!error) return;
+    toast.error(
+      typeof error === "string"
+        ? error
+        : "Could not place order. Please try again.",
+    );
+    // The session may have expired: re-check, which redirects to login if so
+    refreshUser();
   }, [error]);
 
   const handleSubmit = (e) => {
@@ -130,7 +150,7 @@ const Checkout = () => {
   };
 
   return (
-    <div className="checkout">
+    <div className="page checkout bg-cream">
       <div className="checkout-header">
         <BackBtn />
         <h1 className="checkout-title">Checkout</h1>
@@ -139,7 +159,7 @@ const Checkout = () => {
       <form onSubmit={handleSubmit} className="checkout-form">
         {/* ── Delivery address ── */}
         <section className="checkout-section">
-          <h2 className="checkout-section-title">📍 Delivery Address</h2>
+          <h2 className="checkout-section-title">Delivery Address</h2>
           <input
             className="checkout-address-input"
             id="address"
@@ -153,7 +173,7 @@ const Checkout = () => {
 
         {/* ── Order summary ── */}
         <section className="checkout-section">
-          <h2 className="checkout-section-title">🧾 Order Summary</h2>
+          <h2 className="checkout-section-title">Order Summary</h2>
           <ul className="checkout-order-summary-list">
             {cartItems.map((item, index) => (
               <li className="checkout-order-summary-item" key={index}>
@@ -176,7 +196,7 @@ const Checkout = () => {
 
         {/* ── Payment method ── */}
         <section className="checkout-section">
-          <h2 className="checkout-section-title">💳 Payment Method</h2>
+          <h2 className="checkout-section-title">Payment Method</h2>
 
           <div className="checkout-payment-methods">
             {PAYMENT_METHODS.map((method) => (
@@ -309,14 +329,14 @@ const Checkout = () => {
           {/* PayPal placeholder */}
           {selectedMethod === "paypal" && (
             <div className="checkout-paypal-note">
-              🅿️ You will be redirected to PayPal after placing your order.
+              You will be redirected to PayPal after placing your order.
             </div>
           )}
         </section>
 
         <button
           type="submit"
-          className="checkout-submit-btn"
+          className="blob-btn checkout-submit-btn"
           disabled={isLoading}
         >
           {isLoading ? "Placing Order…" : "Place Order"}

@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import "../../styles/OrderTracking.css";
 import { useNavigate } from "react-router-dom";
 import { clearLS } from "../../util/clearLS";
+import "../../styles/pages.css";
+import pizza from "../../img/brand/pizza-pepperoni.webp";
 
 // Generate a random delivery time between 20 and 45 minutes
 const randomDeliveryMinutes = () => Math.floor(Math.random() * 26) + 20;
@@ -40,7 +42,7 @@ const OrderTracking = () => {
     : null;
 
   return (
-    <div className="order-tracking">
+    <div className="page order-tracking bg-yellow">
       <h1 className="order-tracking-title">Order Tracking</h1>
 
       <div className="order-tracking-wrap">
@@ -65,9 +67,7 @@ const OrderTracking = () => {
 
         {/* Animated pizza icon */}
         <div className="pizza-animation">
-          <span role="img" aria-label="pizza">
-            🍕
-          </span>
+          <img src={pizza} alt="" />
         </div>
 
         <p className="order-tracking-text">Your order is on the way!</p>
@@ -93,7 +93,7 @@ const OrderTracking = () => {
             clearLS();
             navigate("/home");
           }}
-          className="order-tracking-button"
+          className="blob-btn order-tracking-button"
         >
           Back to Home
         </button>

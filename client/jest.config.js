@@ -3,6 +3,7 @@ module.exports = {
   setupFilesAfterEnv: ["./setupTests.js"],
   moduleNameMapper: {
     "\\.(css|less)$": "<rootDir>/__mocks__/styleMock.js",
-    "\\.(jpg|jpeg|png|svg)$": "<rootDir>/__mocks__/fileMock.js",
+    "\\.(jpg|jpeg|png|svg|webp)$": "<rootDir>/__mocks__/fileMock.js",
+    "^lenis$": "<rootDir>/__mocks__/lenisMock.js",
   },
 };

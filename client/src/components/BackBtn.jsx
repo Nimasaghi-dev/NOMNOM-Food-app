@@ -1,7 +1,5 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import backIcon from "../img/back-icon.png";
-import "../styles/BackBtn.css";
 
 const BackButton = () => {
   const navigate = useNavigate();
@@ -10,8 +8,9 @@ const BackButton = () => {
       onClick={() => navigate(-1)}
       className="back-button"
       aria-label="Go back"
+      type="button"
     >
-      <img src={backIcon} alt="" />
+      <span aria-hidden="true">&larr;</span>
     </button>
   );
 };

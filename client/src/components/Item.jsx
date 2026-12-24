@@ -1,34 +1,24 @@
 import React from "react";
 import PropTypes from "prop-types";
+import { foodImage } from "../util/foodImage";
 
 const Item = ({ item }) => {
   const { food_name, price, description, imgId } = item;
-
-  const images = [];
-  const importAll = (requireContext) =>
-    requireContext.keys().forEach((key) => {
-      images.push({
-        src: requireContext(key),
-        imgName: key,
-      });
-    });
-
-  importAll(require.context("../img", false, /\.jpg$/));
-
-  const img = images.find((img) => img.imgName === `./${imgId}.jpg`);
+  const src = foodImage(imgId);
 
   return (
-    <div className="menu-list-item-container">
-      <img
-        src={img.src.default}
-        alt={food_name}
-        className="menu-list-item-image"
-      />
-      <div className="menu-list-item-title-price">
-        <h2 className="menu-list-item-title">{food_name}</h2>
-        <p className="menu-list-item-price">{price} €</p>
+    <div className="dish-body">
+      <div className="dish-art">
+        <div className="dish-checker" aria-hidden="true" />
+        {src && (
+          <img src={src} alt={food_name} className="dish-img" loading="lazy" />
+        )}
       </div>
-      <p className="menu-list-item-description">{description}</p>
+      <div className="dish-info">
+        <h3 className="dish-name">{food_name}</h3>
+        <p className="dish-price">€{Number(price).toFixed(2)}</p>
+      </div>
+      <p className="dish-desc">{description}</p>
     </div>
   );
 };

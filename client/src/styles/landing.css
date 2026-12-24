@@ -1,0 +1,541 @@
+.landing section {
+  position: relative;
+}
+
+/* ── Hero ──────────────────────────────────────────────────────────────── */
+.hero {
+  height: 100vh;
+  height: 100svh;
+  min-height: 620px;
+  overflow: hidden;
+}
+
+.hero-eyebrow {
+  position: absolute;
+  top: 30px;
+  left: 50%;
+  translate: -50% 0;
+  font-size: 16px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0.7;
+}
+
+.hero-title {
+  position: absolute;
+  top: 11vh;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  /* Sized so the pizza below only touches the bottom edge of the letters */
+  font-size: min(31vw, 40vh);
+  line-height: 0.8;
+  white-space: nowrap;
+  -webkit-text-stroke-width: 0.045em;
+  z-index: 1;
+  word-spacing: 0.16em;
+}
+
+.hero-stage {
+  position: absolute;
+  left: 50%;
+  bottom: 5vh;
+  width: min(44vw, 54vh);
+  margin-left: calc(min(44vw, 54vh) / -2);
+  z-index: 2;
+  transform-origin: 50% 80%;
+}
+
+.hero-pizza {
+  position: relative;
+  width: 100%;
+  filter: drop-shadow(0 30px 30px rgba(60, 20, 0, 0.3));
+}
+
+.hero-pizza-idle {
+  animation: idle-spin 90s linear infinite;
+}
+
+.hero-pizza-spin {
+  width: 100%;
+  height: auto;
+}
+
+@keyframes idle-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.hero-eyes {
+  top: 16%;
+  left: 27%;
+  width: 46%;
+}
+
+.hero-eyes .eye {
+  width: 30%;
+}
+
+.hero-wordmark {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  margin-top: -24%;
+  font-family: var(--font-sticker);
+  font-size: min(12.6vw, 18.5vh);
+  line-height: 0.8;
+  color: var(--amber);
+  -webkit-text-stroke: 0.1em var(--white);
+  paint-order: stroke fill;
+  white-space: nowrap;
+}
+
+.hero-wordmark span {
+  display: inline-block;
+  transform-origin: 50% 100%;
+}
+
+.hero-badges {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.hero-badge {
+  position: absolute;
+}
+
+.hero-badge--1 {
+  top: 44vh;
+  left: 14%;
+  transform: rotate(14deg);
+}
+
+.hero-badge--2 {
+  top: 50vh;
+  right: 14%;
+  transform: rotate(-12deg);
+}
+
+.hero-copy {
+  position: absolute;
+  bottom: 4vh;
+  z-index: 4;
+  width: min(13em, 21vw);
+  font-size: clamp(18px, 1.7vw, 27px);
+}
+
+.hero-copy--left {
+  left: var(--pad);
+}
+
+.hero-copy--right {
+  right: var(--pad);
+  text-align: right;
+}
+
+/* ── Intro ─────────────────────────────────────────────────────────────── */
+.intro {
+  display: grid;
+  justify-items: center;
+  gap: 22px;
+  padding: clamp(90px, 11vw, 170px) var(--pad) clamp(190px, 26vw, 400px);
+  text-align: center;
+  overflow: hidden;
+}
+
+.intro .display {
+  margin-top: -10px;
+}
+
+.intro-text {
+  max-width: 24em;
+}
+
+.trio {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  width: min(940px, 100%);
+  margin-top: clamp(50px, 6vw, 90px);
+}
+
+.trio-card {
+  flex: 1 1 0;
+  margin: 0 -1.2%;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 22px 40px rgba(60, 20, 0, 0.22);
+  will-change: transform;
+}
+
+.trio-card img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  transition: scale 0.8s var(--ease-out);
+}
+
+.trio-card:hover img {
+  scale: 1.08;
+}
+
+.trio-card--1 {
+  rotate: -7deg;
+  z-index: 1;
+}
+.trio-card--2 {
+  rotate: 4deg;
+  translate: 0 -3%;
+  z-index: 2;
+}
+.trio-card--3 {
+  rotate: 10deg;
+  translate: 4% 0;
+  z-index: 3;
+}
+
+.trio-mascot {
+  position: absolute;
+  left: -15%;
+  top: -22%;
+  width: 24%;
+  z-index: 4;
+  rotate: -12deg;
+}
+
+/* ── Experience (red) ──────────────────────────────────────────────────── */
+.feel {
+  display: grid;
+  justify-items: center;
+  padding: clamp(70px, 9vw, 150px) var(--pad) clamp(40px, 4vw, 70px);
+  text-align: center;
+}
+
+.feel > .display {
+  position: relative;
+  z-index: 2;
+}
+
+.feel-mascot {
+  position: absolute;
+  width: clamp(92px, 15vw, 220px);
+  z-index: 4;
+}
+
+.feel-mascot--left {
+  left: 7%;
+  top: 12%;
+  rotate: -14deg;
+}
+
+.feel-mascot--right {
+  right: 5%;
+  top: 30%;
+  rotate: 12deg;
+}
+
+.feel-stage {
+  position: relative;
+  width: 100%;
+  margin-top: clamp(-30px, -2vw, -10px);
+  display: grid;
+  justify-items: center;
+}
+
+.feel-pizza {
+  position: relative;
+  width: min(58vw, 860px);
+  filter: drop-shadow(0 34px 34px rgba(90, 0, 0, 0.4));
+  will-change: transform;
+}
+
+.feel-pizza img {
+  width: 100%;
+}
+
+.feel-eyes {
+  top: 20%;
+  left: 24%;
+  width: 52%;
+}
+
+.feel-eyes .eye {
+  width: 26%;
+}
+
+.feel-badge {
+  position: absolute;
+  right: -6%;
+  bottom: 14%;
+  transform: rotate(16deg);
+}
+
+.feel-facts {
+  position: absolute;
+  bottom: 12%;
+  font-size: clamp(20px, 2.1vw, 34px);
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.feel-facts--left {
+  left: 0;
+  text-align: left;
+}
+
+.feel-facts--right {
+  right: 0;
+  text-align: right;
+}
+
+/* ── Full-bleed photo ──────────────────────────────────────────────────── */
+.feast {
+  height: clamp(460px, 78vw, 1040px);
+  overflow: hidden;
+  background: var(--ink);
+}
+
+.feast img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ── Ingredients ───────────────────────────────────────────────────────── */
+.layers {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  padding: clamp(70px, 9vw, 150px) var(--pad) clamp(200px, 26vw, 420px);
+  text-align: center;
+  overflow: hidden;
+}
+
+.layers-stack {
+  position: relative;
+}
+
+.layers-item {
+  position: absolute;
+  z-index: 2;
+  filter: drop-shadow(0 16px 14px rgba(60, 20, 0, 0.25));
+  will-change: transform;
+}
+
+.layers-item--basil {
+  width: clamp(80px, 13vw, 200px);
+  left: -9%;
+  top: -10%;
+}
+.layers-item--tomato {
+  width: clamp(96px, 17vw, 250px);
+  right: -12%;
+  top: 16%;
+}
+.layers-item--mushroom {
+  width: clamp(96px, 16vw, 240px);
+  left: -18%;
+  top: 56%;
+}
+.layers-item--cherry {
+  width: clamp(110px, 19vw, 290px);
+  right: -16%;
+  top: 70%;
+}
+
+/* ── Delivery route ────────────────────────────────────────────────────── */
+.route {
+  padding: clamp(40px, 5vw, 90px) 0 clamp(120px, 16vw, 260px);
+  overflow: hidden;
+}
+
+.route-head {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  justify-items: start;
+  gap: 20px;
+  padding: 0 var(--pad);
+  max-width: 1200px;
+}
+
+.route-text {
+  max-width: 20em;
+}
+
+.route-map {
+  position: relative;
+  margin-top: -34vw;
+}
+
+.route-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.spot {
+  position: absolute;
+  margin: 0;
+  width: 16%;
+  z-index: 2;
+}
+
+.spot img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 18px;
+  box-shadow: 0 18px 30px rgba(120, 70, 0, 0.28);
+  transition: rotate 0.5s var(--ease-back);
+}
+
+.spot:hover img {
+  rotate: 0deg !important;
+}
+
+.spot-name {
+  position: absolute;
+  bottom: calc(100% - 0.3em);
+  right: -8%;
+  z-index: 2;
+  font-size: clamp(18px, 2.3vw, 36px);
+  white-space: nowrap;
+  transform: rotate(8deg);
+}
+
+.spot--1 {
+  right: 3%;
+  top: 14%;
+}
+.spot--1 img {
+  rotate: 6deg;
+}
+.spot--2 {
+  left: 34%;
+  top: 25%;
+}
+.spot--2 img {
+  rotate: -5deg;
+}
+.spot--3 {
+  left: 62%;
+  top: 43%;
+}
+.spot--3 img {
+  rotate: 7deg;
+}
+.spot--4 {
+  left: 12%;
+  top: 60%;
+}
+.spot--4 img {
+  rotate: -6deg;
+}
+.spot--5 {
+  left: 54%;
+  top: 80%;
+}
+.spot--5 img {
+  rotate: 5deg;
+}
+
+/* ── Responsive ────────────────────────────────────────────────────────── */
+@media (max-width: 800px) {
+  .hero-title {
+    top: 13vh;
+    font-size: 33vw;
+  }
+  .hero-stage {
+    width: min(78vw, 46vh);
+    margin-left: calc(min(78vw, 46vh) / -2);
+    bottom: 19vh;
+  }
+  .hero-wordmark {
+    font-size: min(22vw, 13vh);
+  }
+  .hero-copy {
+    width: 44vw;
+    font-size: 17px;
+    bottom: 3vh;
+  }
+  .hero-badge--1 {
+    left: 4%;
+    top: 34vh;
+  }
+  .hero-badge--2 {
+    right: 3%;
+    top: 30vh;
+  }
+  .hero-eyebrow {
+    display: none;
+  }
+
+  .trio-mascot {
+    left: -4%;
+    top: -30%;
+    width: 30%;
+  }
+
+  .feel-pizza {
+    width: 84vw;
+  }
+  .feel-facts {
+    position: static;
+    margin-top: 18px;
+  }
+  .feel-stage {
+    grid-template-columns: 1fr 1fr;
+  }
+  .feel-pizza {
+    grid-column: 1 / -1;
+  }
+  .feel-facts--left {
+    justify-self: start;
+  }
+  .feel-facts--right {
+    justify-self: end;
+  }
+
+  .layers-item--basil {
+    left: -4%;
+  }
+  .layers-item--tomato {
+    right: -6%;
+  }
+  .layers-item--mushroom {
+    left: -6%;
+    top: 62%;
+  }
+  .layers-item--cherry {
+    right: -6%;
+    top: 84%;
+  }
+
+  .route-map {
+    margin-top: 40px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 46px 18px;
+    padding: 20px var(--pad) 0;
+  }
+  .route-svg {
+    display: none;
+  }
+  .spot {
+    position: relative;
+    inset: auto;
+    width: 100%;
+  }
+  .spot--5 {
+    grid-column: 1 / -1;
+    width: 60%;
+    justify-self: center;
+  }
+}

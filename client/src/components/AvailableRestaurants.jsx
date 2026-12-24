@@ -1,15 +1,14 @@
-import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import React, { useEffect, useRef, useState } from "react";
 import useFetch from "../hooks/useFetch";
-import pizza from "../img/home.jpg";
-import fake from "../img/1.jpg";
+import { BlobLink } from "./Brand";
+import LoadingSpinner from "./LoadingSpinner";
+import { gsap, ScrollTrigger, useGsap } from "../animation/motion";
+import restaurantPhoto from "../img/brand/restaurant.webp";
+import soonPhoto from "../img/brand/table.webp";
 
 function AvailableRestaurants() {
   const [restaurants, setRestaurants] = useState([]);
-  const [currentPage, setCurrentPage] = useState(1);
-
-  // One restaurant card per page; the last page also shows the "Coming soon" card
-  const itemsPerPage = 1;
+  const root = useRef(null);
 
   const onSuccess = (data) => {
     setRestaurants(data.result);
@@ -25,101 +24,91 @@ function AvailableRestaurants() {
     performFetch();
   }, []);
 
-  const totalPages = Math.ceil((restaurants.length + 1) / itemsPerPage);
-  const indexOfLastItem = currentPage * itemsPerPage;
-  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-  const currentRestaurants = restaurants.slice(
-    indexOfFirstItem,
-    indexOfLastItem,
+  const ready = !isLoading && !error;
+
+  useGsap(
+    () => {
+      if (!ready) return;
+      gsap.from(".restaurant-card", {
+        y: 100,
+        opacity: 0,
+        rotate: (i) => (i % 2 ? 4 : -4),
+        duration: 0.9,
+        ease: "back.out(1.4)",
+        stagger: 0.15,
+        scrollTrigger: { trigger: root.current, start: "top 80%" },
+      });
+      ScrollTrigger.refresh();
+    },
+    root,
+    [ready, restaurants.length],
   );
 
-  const nextPage = () => {
-    if (currentPage < totalPages) setCurrentPage(currentPage + 1);
-  };
-
-  const prevPage = () => {
-    if (currentPage > 1) setCurrentPage(currentPage - 1);
-  };
-
+  let content;
   if (isLoading) {
-    return <div>Loading...</div>;
-  }
-
-  if (error) {
-    return <div>Could not load restaurants. Please try again later.</div>;
-  }
-
-  return (
-    <div className="restaurants">
-      <h2 className="restaurants-title">Available Restaurants</h2>
-      <p className="restaurants-text">
-        Explore top restaurants near you and get your favorite meals delivered
-        straight to your door.
+    content = <LoadingSpinner />;
+  } else if (error) {
+    content = (
+      <p className="restaurants-error">
+        Could not load restaurants. Please try again later.
       </p>
-
+    );
+  } else {
+    content = (
       <ul className="restaurants-list">
-        {currentRestaurants.map((restaurant) => (
-          <li key={restaurant._id} className="restaurants-list-item">
-            <img
-              src={pizza}
-              alt={restaurant.name}
-              className="restaurants-list-item-img"
-            />
-            <h3 className="restaurants-list-item-title">{restaurant.name}</h3>
-            {/* Clicking the address opens it in Google Maps */}
-            <a
-              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(restaurant.address)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="restaurants-list-item-address"
-            >
-              {restaurant.address}
-            </a>
-            <a
-              href={`tel:${restaurant.phone}`}
-              className="restaurants-list-item-tel"
-            >
-              {restaurant.phone}
-            </a>
-            <p className="restaurants-list-item-tag">
-              {restaurant.cuisine} cuisine
-            </p>
-            <Link to="/menu" className="restaurants-list-item-btn">
-              Check the menu
-            </Link>
+        {restaurants.map((restaurant) => (
+          <li key={restaurant._id} className="restaurant-card">
+            <div className="restaurant-card-photo">
+              <img src={restaurantPhoto} alt={restaurant.name} />
+              <span className="sticker restaurant-card-tag">
+                {restaurant.cuisine} cuisine
+              </span>
+            </div>
+            <div className="restaurant-card-body">
+              <h3 className="restaurant-card-title">{restaurant.name}</h3>
+              {/* Clicking the address opens it in Google Maps */}
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(restaurant.address)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="restaurant-card-link"
+              >
+                {restaurant.address}
+              </a>
+              <a
+                href={`tel:${restaurant.phone}`}
+                className="restaurant-card-link"
+              >
+                {restaurant.phone}
+              </a>
+              <BlobLink to="/menu">Check the menu</BlobLink>
+            </div>
           </li>
         ))}
 
-        {/* Show the placeholder card only on the last page */}
-        {currentPage === totalPages && (
-          <li className="restaurants-list-fake">
-            <img
-              src={fake}
-              className="restaurants-list-fake-img"
-              alt="Coming soon"
-            />
-            <p>Coming soon</p>
-          </li>
-        )}
+        <li className="restaurant-card restaurant-card--soon">
+          <div className="restaurant-card-photo">
+            <img src={soonPhoto} alt="" />
+          </div>
+          <div className="restaurant-card-body">
+            <h3 className="restaurant-card-title">Coming soon</h3>
+            <p>More kitchens are firing up their ovens. Stay hungry.</p>
+          </div>
+        </li>
       </ul>
+    );
+  }
 
-      <div className="restaurant-pagination">
-        <button
-          onClick={prevPage}
-          disabled={currentPage === 1}
-          className="restaurant-pagination-btn"
-        >
-          Previous
-        </button>
-        <button
-          className="restaurant-pagination-btn"
-          onClick={nextPage}
-          disabled={currentPage === totalPages}
-        >
-          Next
-        </button>
-      </div>
-    </div>
+  return (
+    <section className="restaurants bg-cream" ref={root}>
+      <span className="sticker" data-pop="">
+        Near you
+      </span>
+      <h2 className="display display--sm restaurants-title">
+        Available Restaurants
+      </h2>
+      {content}
+    </section>
   );
 }
 

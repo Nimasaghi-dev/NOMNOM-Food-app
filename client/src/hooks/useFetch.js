@@ -48,6 +48,8 @@ const useFetch = (route, onReceived) => {
       headers: {
         "content-type": "application/json",
       },
+      // Send the auth cookie along, also when the API lives on another origin
+      credentials: "include",
     };
 
     const fetchData = async () => {
