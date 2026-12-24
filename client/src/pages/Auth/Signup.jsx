@@ -4,7 +4,6 @@ import useFetch from "../../hooks/useFetch";
 import { useAuth } from "../../context/AuthContext";
 import Input from "../../components/Input";
 import AuthHeader from "../../components/AuthHeader";
-import "../../styles/pages.css";
 import { revealAll, useGsap } from "../../animation/motion";
 import LoadingSpinner from "../../components/LoadingSpinner";
 
@@ -70,11 +69,12 @@ const Signup = () => {
   }
 
   return (
-    <div className="page auth signup bg-red" ref={root}>
+    <div className="nn-auth" ref={root}>
       <AuthHeader
-        text="New Account"
         label="Say hello"
-        title={"New here?\nJoin the feast"}
+        title="new here?"
+        accent="pull up a chair."
+        text="An account lets you order and follow your delivery."
       />
       <div className="auth-wrap">
         <form className="auth-form" onSubmit={handleSubmit} data-rise="0.1">
@@ -124,15 +124,15 @@ const Signup = () => {
             <span>Privacy Policy</span>.
           </p>
 
-          <button type="submit" className="auth-submit">
-            Sign Up
+          <button type="submit" className="nn-btn nn-btn--solid auth-submit">
+            Sign up
           </button>
         </form>
         {statusComponent}
         <div className="auth-footer">
           Already have an account?{" "}
           <Link to={"/login"} state={{ from }} className="auth-link">
-            Login
+            Log in
           </Link>
         </div>
       </div>

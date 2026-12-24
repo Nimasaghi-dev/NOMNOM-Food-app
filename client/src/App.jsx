@@ -1,15 +1,7 @@
 import React, { lazy, Suspense, useEffect, useState } from "react";
-import {
-  Navigate,
-  Route,
-  Routes,
-  useLocation,
-  useParams,
-} from "react-router-dom";
+import { Navigate, Route, Routes, useParams } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import LoadingSpinner from "./components/LoadingSpinner";
-import Nav from "./components/Nav";
-import Footer from "./components/Footer";
 import SmoothScroll from "./animation/SmoothScroll";
 import { canAnimate } from "./animation/motion";
 import { HOME_PATH, LA_BELLA_MENU_PATH, LA_BELLA_PATH } from "./util/routes";
@@ -21,6 +13,8 @@ const LaBellaLayout = lazy(() => import("./pages/LaBella/LaBellaLayout"));
 const LaBella = lazy(() => import("./pages/StartPage"));
 const Login = lazy(() => import("./pages/Auth/Login"));
 const Signup = lazy(() => import("./pages/Auth/Signup"));
+// NOMNOM's own header, footer and dock around its pages
+const NomNomLayout = lazy(() => import("./pages/NomNom/NomNomLayout"));
 const Home = lazy(() => import("./pages/Home/Home"));
 const Menu = lazy(() => import("./pages/Menu/Menu"));
 const MenuList = lazy(() => import("./components/MenuList"));
@@ -32,9 +26,10 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 const ZafraanLayout = lazy(() => import("./pages/Zafraan/ZafraanLayout"));
 const ZafraanHome = lazy(() => import("./pages/Zafraan/ZafraanHome"));
 const ZafraanMenu = lazy(() => import("./pages/Zafraan/ZafraanMenu"));
-
-// NOMNOM's own pages that end with the big wordmark footer
-const FOOTER_ROUTES = [HOME_PATH, "/about-us"];
+// Reyhoon, the Persian kitchen, likewise
+const ReyhoonLayout = lazy(() => import("./pages/Reyhoon/ReyhoonLayout"));
+const ReyhoonHome = lazy(() => import("./pages/Reyhoon/ReyhoonHome"));
+const ReyhoonMenu = lazy(() => import("./pages/Reyhoon/ReyhoonMenu"));
 
 /** Old pizza menu links (/menu/pizzas) keep working after the move. */
 const OldMenuRedirect = () => {
@@ -64,7 +59,7 @@ const Preloader = () => {
   return (
     <div className="preloader" aria-hidden="true">
       <p className="preloader-word">
-        {[..."NOMMING..."].map((char, i) => (
+        {[..."nomnom"].map((char, i) => (
           <span key={i}>{char}</span>
         ))}
       </p>
@@ -73,23 +68,25 @@ const Preloader = () => {
 };
 
 const App = () => {
-  const { pathname } = useLocation();
-  // Every restaurant brings its own header and footer; NOMNOM's are only
-  // shown on NOMNOM's own pages
-  const inRestaurant = pathname.startsWith("/restaurants/");
-  const showFooter = FOOTER_ROUTES.includes(pathname);
-
   return (
     <>
       <Preloader />
       <SmoothScroll />
-      {!inRestaurant && <Nav />}
       <main className="App">
         <Suspense fallback={<LoadingSpinner />}>
           <Routes>
-            <Route path={HOME_PATH} element={<Home />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/signup" element={<Signup />} />
+            {/* NOMNOM's own pages */}
+            <Route element={<NomNomLayout />}>
+              <Route path={HOME_PATH} element={<Home />} />
+              <Route path="/about-us" element={<AboutUs />} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/signup" element={<Signup />} />
+              <Route path="/checkout" element={<Checkout />} />
+              <Route path="/order-tracking" element={<OrderTracking />} />
+              <Route path="*" element={<NotFound />} />
+            </Route>
+
+            {/* Every restaurant brings its own header, footer and look */}
             <Route path={LA_BELLA_PATH} element={<LaBellaLayout />}>
               <Route index element={<LaBella />} />
               <Route path="menu" element={<Menu />}>
@@ -97,22 +94,22 @@ const App = () => {
                 <Route path=":filter" element={<MenuList />} />
               </Route>
             </Route>
-            {/* Addresses from before every restaurant had its own pages */}
-            <Route path="/home" element={<Navigate to={HOME_PATH} replace />} />
-            <Route path="/menu" element={<OldMenuRedirect />} />
-            <Route path="/menu/:filter" element={<OldMenuRedirect />} />
+            <Route path="/restaurants/reyhoon" element={<ReyhoonLayout />}>
+              <Route index element={<ReyhoonHome />} />
+              <Route path="menu" element={<ReyhoonMenu />} />
+            </Route>
             <Route path="/restaurants/zafraan" element={<ZafraanLayout />}>
               <Route index element={<ZafraanHome />} />
               <Route path="menu" element={<ZafraanMenu />} />
             </Route>
-            <Route path="/about-us" element={<AboutUs />} />
-            <Route path="/checkout" element={<Checkout />} />
-            <Route path="/order-tracking" element={<OrderTracking />} />
-            <Route path="*" element={<NotFound />} />
+
+            {/* Addresses from before every restaurant had its own pages */}
+            <Route path="/home" element={<Navigate to={HOME_PATH} replace />} />
+            <Route path="/menu" element={<OldMenuRedirect />} />
+            <Route path="/menu/:filter" element={<OldMenuRedirect />} />
           </Routes>
         </Suspense>
       </main>
-      {showFooter && <Footer />}
       <ToastContainer
         position="bottom-left"
         autoClose={2200}

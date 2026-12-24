@@ -2,8 +2,6 @@ import React, { useEffect, useState } from "react";
 import "../../styles/OrderTracking.css";
 import { useNavigate } from "react-router-dom";
 import { clearLS } from "../../util/clearLS";
-import "../../styles/pages.css";
-import pizza from "../../img/brand/pizza-pepperoni.webp";
 
 // Generate a random delivery time between 20 and 45 minutes
 const randomDeliveryMinutes = () => Math.floor(Math.random() * 26) + 20;
@@ -42,14 +40,14 @@ const OrderTracking = () => {
     : null;
 
   return (
-    <div className="page order-tracking bg-yellow">
-      <h1 className="order-tracking-title">Order Tracking</h1>
+    <div className="order-tracking">
+      <h1 className="order-tracking-title">Order tracking</h1>
 
       <div className="order-tracking-wrap">
         {/* Status pill */}
         <div className="order-tracking-status-pill">
           <span className="order-tracking-pulse" />
-          On the way
+          {progressPercent > 66 ? "Being prepared" : "On the way"}
         </div>
 
         <p className="order-tracking-text">Estimated delivery time:</p>
@@ -65,12 +63,14 @@ const OrderTracking = () => {
           />
         </div>
 
-        {/* Animated pizza icon */}
-        <div className="pizza-animation">
-          <img src={pizza} alt="" />
-        </div>
-
-        <p className="order-tracking-text">Your order is on the way!</p>
+        {/* Where the order is: the first third of the wait is cooking */}
+        <ol className="order-tracking-steps">
+          <li className="is-done">Order confirmed</li>
+          <li className={progressPercent > 66 ? "is-now" : "is-done"}>
+            In the kitchen
+          </li>
+          <li className={progressPercent > 66 ? "" : "is-now"}>On the way</li>
+        </ol>
 
         {/* Google Maps embed — only shown when an address is available */}
         {mapSrc && (
@@ -93,7 +93,7 @@ const OrderTracking = () => {
             clearLS();
             navigate("/");
           }}
-          className="blob-btn order-tracking-button"
+          className="nn-btn nn-btn--solid order-tracking-button"
         >
           Back to restaurants
         </button>

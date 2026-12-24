@@ -458,17 +458,18 @@ button:hover > .roll > span + span {
   z-index: 200;
   display: grid;
   place-items: center;
-  background: var(--red);
-  color: var(--cream);
+  background: #b21236;
+  color: #efefe3;
   animation: preloader-out 0.9s var(--ease-out) 1.25s forwards;
 }
 .preloader-word {
-  font-family: var(--font-sticker);
+  font-family: "Archivo", "Arial Black", sans-serif;
+  font-stretch: 125%;
   font-size: clamp(48px, 10vw, 150px);
-  color: var(--yellow);
-  -webkit-text-stroke: 0.14em var(--white);
-  paint-order: stroke fill;
-  animation: preloader-pop 0.7s var(--ease-back) both;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  animation: preloader-pop 0.7s var(--ease-out) both;
 }
 .preloader-word span {
   display: inline-block;
@@ -482,9 +483,8 @@ button:hover > .roll > span + span {
 }
 @keyframes preloader-pop {
   from {
-    scale: 0.4;
     opacity: 0;
-    rotate: -8deg;
+    translate: 0 0.2em;
   }
 }
 @keyframes preloader-bounce {
