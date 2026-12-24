@@ -1,15 +1,20 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import useFetch from "../hooks/useFetch";
-import pizza from "../img/home.jpg";
-import fake from "../img/1.jpg";
+import LoadingSpinner from "./LoadingSpinner";
+import { gsap, ScrollTrigger, useGsap } from "../animation/motion";
+import { restaurantMenuPath, restaurantPath } from "../util/routes";
+import pizzaPhoto from "../img/brand/restaurant.webp";
+import zafraanPhoto from "../img/zafraan/card.webp";
+import reyhoonPhoto from "../img/reyhoon/card.webp";
+
+const PHOTOS = { zafraan: zafraanPhoto, reyhoon: reyhoonPhoto };
 
 function AvailableRestaurants() {
   const [restaurants, setRestaurants] = useState([]);
-  const [currentPage, setCurrentPage] = useState(1);
-
-  // One restaurant card per page; the last page also shows the "Coming soon" card
-  const itemsPerPage = 1;
+  // Cuisine picked in the filter chips ("all" shows every restaurant)
+  const [cuisine, setCuisine] = useState("all");
+  const root = useRef(null);
 
   const onSuccess = (data) => {
     setRestaurants(data.result);
@@ -25,101 +30,144 @@ function AvailableRestaurants() {
     performFetch();
   }, []);
 
-  const totalPages = Math.ceil((restaurants.length + 1) / itemsPerPage);
-  const indexOfLastItem = currentPage * itemsPerPage;
-  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-  const currentRestaurants = restaurants.slice(
-    indexOfFirstItem,
-    indexOfLastItem,
+  const ready = !isLoading && !error;
+  const cuisines = [...new Set(restaurants.map((r) => r.cuisine))].filter(
+    Boolean,
+  );
+  const shown = restaurants.filter(
+    (r) => cuisine === "all" || r.cuisine === cuisine,
   );
 
-  const nextPage = () => {
-    if (currentPage < totalPages) setCurrentPage(currentPage + 1);
-  };
+  useGsap(
+    () => {
+      if (!ready) return;
+      gsap.from(".nn-rest", {
+        y: 50,
+        opacity: 0,
+        duration: 0.9,
+        ease: "power3.out",
+        stagger: 0.12,
+        scrollTrigger: { trigger: root.current, start: "top 75%" },
+      });
+      ScrollTrigger.refresh();
+    },
+    root,
+    [ready, shown.length, cuisine],
+  );
 
-  const prevPage = () => {
-    if (currentPage > 1) setCurrentPage(currentPage - 1);
-  };
-
+  let content;
   if (isLoading) {
-    return <div>Loading...</div>;
-  }
-
-  if (error) {
-    return <div>Could not load restaurants. Please try again later.</div>;
-  }
-
-  return (
-    <div className="restaurants">
-      <h2 className="restaurants-title">Available Restaurants</h2>
-      <p className="restaurants-text">
-        Explore top restaurants near you and get your favorite meals delivered
-        straight to your door.
+    content = <LoadingSpinner />;
+  } else if (error) {
+    content = (
+      <p className="nn-empty">
+        Could not load restaurants. Please try again later.
       </p>
-
-      <ul className="restaurants-list">
-        {currentRestaurants.map((restaurant) => (
-          <li key={restaurant._id} className="restaurants-list-item">
-            <img
-              src={pizza}
-              alt={restaurant.name}
-              className="restaurants-list-item-img"
-            />
-            <h3 className="restaurants-list-item-title">{restaurant.name}</h3>
-            {/* Clicking the address opens it in Google Maps */}
-            <a
-              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(restaurant.address)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="restaurants-list-item-address"
+    );
+  } else {
+    content = (
+      <ul className="nn-rests">
+        {shown.map((restaurant, index) => (
+          <li key={restaurant._id} className="nn-rest">
+            <Link
+              className="nn-rest-photo"
+              to={restaurantPath(restaurant.slug)}
+              aria-label={`Visit ${restaurant.name}`}
             >
-              {restaurant.address}
-            </a>
-            <a
-              href={`tel:${restaurant.phone}`}
-              className="restaurants-list-item-tel"
-            >
-              {restaurant.phone}
-            </a>
-            <p className="restaurants-list-item-tag">
-              {restaurant.cuisine} cuisine
-            </p>
-            <Link to="/menu" className="restaurants-list-item-btn">
-              Check the menu
+              <img
+                src={PHOTOS[restaurant.slug] || pizzaPhoto}
+                alt=""
+                loading="lazy"
+              />
+              <span className="nn-rest-num" aria-hidden="true">
+                0{index + 1}
+              </span>
+              <span className="nn-rest-name" aria-hidden="true">
+                {restaurant.name}
+              </span>
             </Link>
+            <p className="nn-eyebrow">{restaurant.cuisine} cuisine</p>
+            <h3>{restaurant.tagline || restaurant.name}</h3>
+            <div className="nn-rest-meta">
+              {/* Clicking the address opens it in Google Maps */}
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(restaurant.address)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {restaurant.address}
+              </a>
+              <a href={`tel:${restaurant.phone}`}>{restaurant.phone}</a>
+            </div>
+            <div className="nn-rest-actions">
+              <Link
+                className="nn-btn nn-btn--solid"
+                to={restaurantPath(restaurant.slug)}
+              >
+                Visit restaurant
+              </Link>
+              <Link className="nn-btn" to={restaurantMenuPath(restaurant.slug)}>
+                See the menu
+              </Link>
+            </div>
           </li>
         ))}
 
-        {/* Show the placeholder card only on the last page */}
-        {currentPage === totalPages && (
-          <li className="restaurants-list-fake">
-            <img
-              src={fake}
-              className="restaurants-list-fake-img"
-              alt="Coming soon"
-            />
-            <p>Coming soon</p>
+        {cuisine === "all" && (
+          <li className="nn-rest nn-rest--soon">
+            <span className="nn-rest-photo" aria-hidden="true">
+              soon…
+            </span>
+            <p className="nn-eyebrow">Coming soon</p>
+            <h3>More kitchens on their way</h3>
           </li>
         )}
       </ul>
+    );
+  }
 
-      <div className="restaurant-pagination">
-        <button
-          onClick={prevPage}
-          disabled={currentPage === 1}
-          className="restaurant-pagination-btn"
-        >
-          Previous
-        </button>
-        <button
-          className="restaurant-pagination-btn"
-          onClick={nextPage}
-          disabled={currentPage === totalPages}
-        >
-          Next
-        </button>
+  return (
+    <section
+      className="nn-section nn-kitchens nn-wave"
+      id="restaurants"
+      ref={root}
+    >
+      <span className="nn-kitchens-ghost" aria-hidden="true">
+        Kitchens
+      </span>
+
+      <div className="nn-head">
+        <p className="nn-eyebrow">Who is cooking tonight?</p>
+        <h2 className="nn-h2">
+          Pick your
+          <br />
+          kitchen.
+        </h2>
       </div>
-    </div>
+
+      <p className="nn-roundel" aria-hidden="true">
+        <strong>Come hungry!</strong>
+        <span>Leave happy.</span>
+      </p>
+
+      {ready && cuisines.length > 1 && (
+        <div className="nn-chips" role="group" aria-label="Filter by cuisine">
+          {["all", ...cuisines].map((name) => (
+            <button
+              key={name}
+              type="button"
+              className={`nn-chip ${cuisine === name ? "is-active" : ""}`}
+              aria-pressed={cuisine === name}
+              onClick={() => setCuisine(name)}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {content}
+    </section>
   );
 }
 

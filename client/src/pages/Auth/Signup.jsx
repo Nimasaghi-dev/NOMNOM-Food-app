@@ -1,29 +1,34 @@
-import React, { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import React, { useState, useEffect, useRef } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import useFetch from "../../hooks/useFetch";
+import { useAuth } from "../../context/AuthContext";
 import Input from "../../components/Input";
 import AuthHeader from "../../components/AuthHeader";
-import "../../styles/signup.css";
-import eyeOpen from "../../img/eye-open.svg";
-import eyeClosed from "../../img/eye-close.svg";
+import { revealAll, useGsap } from "../../animation/motion";
 import LoadingSpinner from "../../components/LoadingSpinner";
 
 const Signup = () => {
   const navigate = useNavigate();
+  const root = useRef(null);
+  useGsap(() => revealAll(root.current), root);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
 
+  const { refreshUser } = useAuth();
+  // Page that sent the visitor here (e.g. checkout), to return to afterwards
+  const from = useLocation().state?.from;
+
   // Called by useFetch when the server responds with success: true
-  const onSuccess = () => {
+  const onSuccess = async () => {
     setEmail("");
     setPassword("");
     setUsername("");
-    // Short delay so the user sees any success feedback before being redirected
-    setTimeout(() => {
-      navigate("/login");
-    }, 300);
+    // Signing up also logs the user in (the server sets the token cookie).
+    // Update who is logged in before moving on.
+    await refreshUser();
+    navigate(from || "/");
   };
 
   const { isLoading, error, performFetch, cancelFetch } = useFetch(
@@ -51,21 +56,32 @@ const Signup = () => {
 
   let statusComponent = null;
   if (error != null) {
-    const message = error.message || "An error occurred";
-    statusComponent = <div className="signup-status">Oops: {message}</div>;
+    // useFetch reports server errors as plain strings and network errors as Error objects
+    const message =
+      typeof error === "string" ? error : error.message || "An error occurred";
+    statusComponent = (
+      <div className="auth-status" role="alert">
+        Oops: {message}
+      </div>
+    );
   } else if (isLoading) {
     statusComponent = <LoadingSpinner />;
   }
 
   return (
-    <div className="signup">
-      <AuthHeader text="New Account" />
-      <div className="signup-wrap">
-        <form className="signup-form" onSubmit={handleSubmit}>
-          <label>
-            Email:
+    <div className="nn-auth" ref={root}>
+      <AuthHeader
+        label="Say hello"
+        title="new here?"
+        accent="pull up a chair."
+        text="An account lets you order and follow your delivery."
+      />
+      <div className="auth-wrap">
+        <form className="auth-form" onSubmit={handleSubmit} data-rise="0.1">
+          <label className="auth-field">
+            Email
             <Input
-              className="signup-input"
+              className="auth-input"
               name="email"
               value={email}
               onChange={(value) => setEmail(value)}
@@ -73,27 +89,29 @@ const Signup = () => {
               placeholder="example@email.com"
             />
           </label>
-          <label>
-            Password:
+          <label className="auth-field">
+            Password
             <Input
-              className="signup-input"
+              className="auth-input"
               name="password"
               value={password}
               onChange={(value) => setPassword(value)}
               type={isPasswordVisible ? "text" : "password"}
               placeholder="********"
             />
-            <img
-              src={isPasswordVisible ? eyeClosed : eyeOpen}
-              alt=""
+            <button
+              type="button"
               onClick={togglePasswordVisibility}
               className="toggle-password"
-            />
+              aria-label={isPasswordVisible ? "Hide password" : "Show password"}
+            >
+              {isPasswordVisible ? "Hide" : "Show"}
+            </button>
           </label>
-          <label>
-            Username:
+          <label className="auth-field">
+            Username
             <Input
-              className="signup-input"
+              className="auth-input"
               name="username"
               value={username}
               onChange={(value) => setUsername(value)}
@@ -101,18 +119,21 @@ const Signup = () => {
               placeholder="ExampleUsername"
             />
           </label>
-          <p className="signup-text">
+          <p className="auth-terms">
             By continuing, you agree to <span>Terms of Use </span>and{" "}
             <span>Privacy Policy</span>.
           </p>
 
-          <button type="submit" className="signup-button">
-            Sign Up
+          <button type="submit" className="nn-btn nn-btn--solid auth-submit">
+            Sign up
           </button>
         </form>
         {statusComponent}
-        <div className="signup-footer">
-          Already have an account? <Link to={"/login"}>Login</Link>
+        <div className="auth-footer">
+          Already have an account?{" "}
+          <Link to={"/login"} state={{ from }} className="auth-link">
+            Log in
+          </Link>
         </div>
       </div>
     </div>

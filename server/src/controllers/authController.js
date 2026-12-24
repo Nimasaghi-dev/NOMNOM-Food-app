@@ -91,4 +91,15 @@ const Login = async (req, res) => {
   }
 };
 
-export { Login, Signup };
+// Ends the session by telling the browser to drop the token cookie. The options
+// must match the ones used when the cookie was set, or it will not be removed.
+const Logout = (req, res) => {
+  // eslint-disable-next-line no-unused-vars
+  const { maxAge, ...clearOptions } = tokenCookieOptions;
+  res.clearCookie("token", clearOptions);
+  res
+    .status(200)
+    .json({ message: "User logged out successfully", success: true });
+};
+
+export { Login, Logout, Signup };

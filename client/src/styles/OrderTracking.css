@@ -1,176 +1,170 @@
+/* Order tracking — part of NOMNOM, styled with the tokens from nomnom.css */
+
 .order-tracking {
-  padding-bottom: 40px;
+  display: grid;
+  justify-items: center;
+  gap: 26px;
+  padding: clamp(120px, 12vw, 170px) var(--nn-pad) 110px;
+  text-align: center;
 }
 
 .order-tracking-title {
-  margin-top: 70px;
-  margin-bottom: 24px;
-  text-align: center;
-  font-family: var(--font-family);
-  font-weight: 700;
-  font-size: 28px;
-  color: var(--font);
+  font-family: var(--nn-display);
+  font-stretch: 125%;
+  font-size: clamp(38px, 6vw, 84px);
+  font-weight: 800;
+  line-height: 0.92;
+  text-transform: uppercase;
+  color: var(--nn-red);
 }
 
 .order-tracking-wrap {
-  padding: 32px 24px;
-  background-color: var(--font-2);
-  border-radius: 30px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  width: min(100%, 660px);
+  padding: clamp(26px, 4vw, 46px);
+  border: 12px solid var(--nn-yellow);
+  background: var(--nn-cream);
+  box-shadow: 0 28px 46px rgba(92, 10, 28, 0.16);
 }
 
-/* Animated "On the way" pill */
+/* Stitching along the yellow border */
+.order-tracking-wrap::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border: 2px dashed var(--nn-cream);
+  pointer-events: none;
+}
+
 .order-tracking-status-pill {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  background: #e8f5e9;
-  color: #2e7d32;
-  font-family: var(--font-family);
-  font-weight: 600;
-  font-size: 14px;
-  padding: 6px 16px;
+  gap: 10px;
+  padding: 9px 18px;
   border-radius: 100px;
+  background: var(--nn-red);
+  color: var(--nn-cream);
+  font-family: var(--nn-display);
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
 }
 
-/* Pulsing green dot inside the pill */
 .order-tracking-pulse {
-  width: 10px;
-  height: 10px;
-  background: #43a047;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  animation: pulse 1.4s ease-in-out infinite;
-  /* Promote to compositor layer so transform + opacity animate on the GPU */
-  will-change: transform, opacity;
+  background: var(--nn-yellow);
+  animation: tracking-pulse 1.6s ease-out infinite;
 }
 
-@keyframes pulse {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 1;
+@keyframes tracking-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(254, 185, 20, 0.6);
   }
-  50% {
-    transform: scale(1.5);
-    opacity: 0.5;
+  100% {
+    box-shadow: 0 0 0 12px rgba(254, 185, 20, 0);
   }
 }
 
 .order-tracking-text {
-  font-family: var(--font-family);
-  font-weight: 500;
-  font-size: 18px;
-  color: var(--font);
-  text-align: center;
+  font-family: var(--nn-script);
+  font-size: 28px;
+  line-height: 1;
+  color: var(--nn-red);
+  rotate: -3deg;
 }
 
-/* Large countdown display */
 .order-tracking-counter {
-  font-family: var(--font-family);
-  font-weight: 700;
-  font-size: 52px;
-  color: var(--orange-base);
-  letter-spacing: 2px;
+  font-family: var(--nn-cond);
+  font-size: clamp(100px, 17vw, 190px);
+  font-weight: 800;
+  line-height: 0.86;
+  color: var(--nn-red);
+  font-variant-numeric: tabular-nums;
 }
 
-/* Progress bar that shrinks as time passes */
 .order-tracking-progress-bar {
   width: 100%;
-  height: 8px;
-  background: #f0f0f0;
-  border-radius: 100px;
+  height: 10px;
   overflow: hidden;
+  border-radius: 100px;
+  background: var(--nn-line);
 }
 
 .order-tracking-progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--orange-base), var(--yellow-base));
   border-radius: 100px;
+  background: var(--nn-orange);
   transition: width 1s linear;
 }
 
-/* Spinning pizza */
-.pizza-animation {
-  font-size: 4rem;
-  animation: spinPizza 3s linear infinite;
-  will-change: transform;
-}
-
-@keyframes spinPizza {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* Map section */
-.order-tracking-map-wrap {
+/* Kitchen → road → door */
+.order-tracking-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
   width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+}
+
+.order-tracking-steps li {
+  padding: 11px 6px 9px;
+  border: 2px solid var(--nn-line);
+  border-radius: 100px;
+  font-family: var(--nn-cond);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--nn-muted);
+}
+
+.order-tracking-steps li.is-done {
+  border-color: var(--nn-red);
+  color: var(--nn-red);
+}
+
+.order-tracking-steps li.is-now {
+  border-color: var(--nn-teal);
+  background: var(--nn-teal);
+  color: var(--nn-cream);
+}
+
+.order-tracking-map-wrap {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  padding-top: 8px;
 }
 
 .order-tracking-map-title {
-  font-family: var(--font-family);
-  font-weight: 600;
-  font-size: 16px;
-  color: var(--font);
+  font-family: var(--nn-display);
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--nn-orange);
 }
 
 .order-tracking-map-address {
-  font-family: var(--font-family);
-  font-weight: 400;
-  font-size: 14px;
-  color: #666;
+  font-family: var(--nn-cond);
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.05;
+  text-transform: uppercase;
+  color: var(--nn-red);
 }
 
 .order-tracking-map {
   width: 100%;
-  height: 260px;
-  border: none;
-  border-radius: 16px;
-  /* Small lift shadow so the map feels embedded */
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+  height: 280px;
+  margin-top: 10px;
+  border: 6px solid var(--nn-teal);
+  border-radius: 20px;
 }
 
 .order-tracking-button {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 160px;
-  height: 48px;
-  background-color: var(--orange-base);
-  color: var(--font-2);
-  font-family: var(--font-family);
-  font-weight: 700;
-  font-size: 20px;
-  border: none;
-  border-radius: 10px;
-  cursor: pointer;
-  transition: background-color 0.3s;
   margin-top: 8px;
-}
-
-.order-tracking-button:hover {
-  background-color: var(--orange-dark);
-}
-
-@media screen and (min-width: 768px) {
-  .order-tracking-wrap {
-    padding: 40px 48px;
-  }
-
-  .order-tracking-counter {
-    font-size: 64px;
-  }
-
-  .order-tracking-map {
-    height: 340px;
-  }
 }

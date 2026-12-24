@@ -1,38 +1,24 @@
 import PropTypes from "prop-types";
 import React from "react";
-import remove from "../img/trash-icon.svg";
+import { foodImage } from "../util/foodImage";
 
 const CartItem = ({ item, onRemove }) => {
-  const images = [];
-  const importAll = (requireContext) =>
-    requireContext.keys().forEach((key) => {
-      images.push({
-        src: requireContext(key),
-        imgName: key,
-      });
-    });
-
-  importAll(require.context("../img", false, /\.jpg$/));
-
-  const img = images.find((img) => img.imgName === `./${item.imgId}.jpg`);
+  const src = foodImage(item.imgId);
 
   return (
     <li className="cart-item">
-      <div className="img-tex-wrap">
-        {img && (
-          <img
-            src={img.src.default}
-            alt={item.food_name}
-            className="cart-item-img"
-          />
-        )}
-        <div className="cart-item-text-wrap">
-          <h4 className="cart-item-name">{item.food_name}</h4>
-          <p className="cart-item-price">€{item.price.toFixed(2)}</p>
-        </div>
+      {src && <img src={src} alt="" className="cart-item-img" />}
+      <div className="cart-item-text-wrap">
+        <h4 className="cart-item-name">{item.food_name}</h4>
+        <p className="cart-item-price">€{item.price.toFixed(2)}</p>
       </div>
-      <button onClick={() => onRemove(item.id)} className="cart-item-btn">
-        <img src={remove} alt="Remove" className="cart-item-btn-icon" />
+      <button
+        onClick={() => onRemove(item.id)}
+        className="cart-item-btn"
+        aria-label={`Remove ${item.food_name}`}
+        type="button"
+      >
+        &times;
       </button>
     </li>
   );
@@ -43,7 +29,7 @@ CartItem.propTypes = {
     id: PropTypes.number.isRequired,
     food_name: PropTypes.string.isRequired,
     price: PropTypes.number.isRequired,
-    quantity: PropTypes.number.isRequired,
+    quantity: PropTypes.number,
     imgId: PropTypes.number.isRequired,
   }).isRequired,
   onRemove: PropTypes.func.isRequired,

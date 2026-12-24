@@ -1,39 +1,79 @@
-import React, { useState } from "react";
-import { NavLink, Outlet } from "react-router-dom";
-import "../styles/filters.css";
-import All from "../img/Starters.svg";
-import Pizzas from "../img/Meals.svg";
-import Desserts from "../img/Desserts.svg";
-import Drinks from "../img/Drinks.svg";
-import Starters from "../img/Vegan.svg";
+import React, { useRef } from "react";
+import { NavLink, Outlet, useParams } from "react-router-dom";
+import { SplitHeading } from "./Brand";
+import { gsap, useGsap } from "../animation/motion";
+import { LA_BELLA_MENU_PATH } from "../util/routes";
+
+const FILTERS = ["All", "Starters", "Pizzas", "Desserts", "Drinks"];
+
+// Section headline changes with the active category
+const HEADINGS = {
+  all: { label: "The goods", title: "Everything\non the menu" },
+  starters: { label: "Warm up", title: "Small bites\nbig flavor" },
+  pizzas: { label: "The best", title: "Our finest\npizza picks" },
+  desserts: { label: "Treat yourself", title: "Sweet\nendings" },
+  drinks: { label: "Wash it down", title: "Sips &\ncoolers" },
+};
 
 const Filters = () => {
-  const [, setActiveFilter] = useState("All");
+  const { filter } = useParams();
+  const heading = HEADINGS[filter] || HEADINGS.all;
+  const head = useRef(null);
 
-  const filters = ["All", "Starters", "Pizzas", "Desserts", "Drinks"];
-  const icons = [All, Starters, Pizzas, Desserts, Drinks];
+  // Replay the headline animation whenever the category changes
+  useGsap(
+    () => {
+      gsap.from(".menu-title .split-char", {
+        yPercent: 110,
+        rotate: () => gsap.utils.random(-14, 14),
+        opacity: 0,
+        duration: 0.7,
+        ease: "back.out(1.7)",
+        stagger: 0.025,
+        scrollTrigger: { trigger: head.current, start: "top 90%" },
+      });
+      gsap.from(".menu-label", {
+        scale: 0,
+        rotate: -25,
+        duration: 0.7,
+        ease: "back.out(2.2)",
+        scrollTrigger: { trigger: head.current, start: "top 90%" },
+      });
+    },
+    head,
+    [filter],
+  );
 
   return (
     <>
+      <div className="menu-head" ref={head}>
+        <span className="sticker sticker--amber menu-label">
+          {heading.label}
+        </span>
+        <SplitHeading
+          text={heading.title}
+          className="display display--sm menu-title"
+          animate={false}
+          key={heading.title}
+        />
+      </div>
+
       <ul className="filters-list">
-        {filters.map((filter) => (
-          <li key={filter} className="filters-item">
+        {FILTERS.map((name) => (
+          <li key={name} className="filters-item">
             <NavLink
-              to={filter === "All" ? "/menu" : `/menu/${filter.toLowerCase()}`}
-              end={filter === "All"}
+              to={
+                name === "All"
+                  ? LA_BELLA_MENU_PATH
+                  : `${LA_BELLA_MENU_PATH}/${name.toLowerCase()}`
+              }
+              end={name === "All"}
+              preventScrollReset
               className={({ isActive }) =>
                 isActive ? "filter-button active" : "filter-button"
               }
-              onClick={() => setActiveFilter(filter)}
             >
-              <div className="img-wrap">
-                <img
-                  className="filter-button-img"
-                  src={icons[filters.indexOf(filter)]}
-                  alt=""
-                />
-              </div>
-              {filter}
+              {name}
             </NavLink>
           </li>
         ))}

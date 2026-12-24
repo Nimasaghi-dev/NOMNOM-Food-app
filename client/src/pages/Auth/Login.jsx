@@ -1,25 +1,30 @@
-import React, { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import React, { useState, useEffect, useRef } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import useFetch from "../../hooks/useFetch";
+import { useAuth } from "../../context/AuthContext";
 import Input from "../../components/Input";
 import AuthHeader from "../../components/AuthHeader";
-import "../../styles/login.css";
-import eyeOpen from "../../img/eye-open.svg";
-import eyeClosed from "../../img/eye-close.svg";
+import { revealAll, useGsap } from "../../animation/motion";
 import LoadingSpinner from "../../components/LoadingSpinner";
 
 const Login = () => {
   const navigate = useNavigate();
+  const root = useRef(null);
+  useGsap(() => revealAll(root.current), root);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  const onSuccess = () => {
+  const { refreshUser } = useAuth();
+  // Page that sent the visitor here (e.g. checkout), to return to afterwards
+  const from = useLocation().state?.from;
+
+  const onSuccess = async () => {
     setEmail("");
     setPassword("");
-
-    setTimeout(() => {
-      navigate("/home");
-    }, 300);
+    // The server just set the token cookie: update who is logged in before
+    // moving on, so pages that need a user (e.g. checkout) already see one
+    await refreshUser();
+    navigate(from || "/");
   };
 
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
@@ -55,59 +60,79 @@ const Login = () => {
 
   let statusComponent = null;
   if (error != null) {
-    const message = error.message || "An error occurred";
-    statusComponent = <div className="login-status">Oops: {message}</div>;
+    // useFetch reports server errors as plain strings and network errors as Error objects
+    const message =
+      typeof error === "string" ? error : error.message || "An error occurred";
+    statusComponent = (
+      <div className="auth-status" role="alert">
+        Oops: {message}
+      </div>
+    );
   } else if (isLoading) {
     statusComponent = <LoadingSpinner />;
   }
 
   return (
-    <div className="login">
-      <AuthHeader text="Log In" />
-      <div className="login-wrap">
-        <h2 className="login-title">Welcome</h2>
-        <p className="login-text">
+    <div className="nn-auth" ref={root}>
+      <AuthHeader
+        label="Welcome back"
+        title="got a craving?"
+        accent="log in."
+        text="Your table is one step away."
+      />
+      <div className="auth-wrap">
+        <p className="auth-text" data-rise="">
           Ready to satisfy your cravings? Log in to explore your favorite
           restaurants, browse menus, and place your next order in just a few
           clicks.
         </p>
-        <form className="login-form" onSubmit={handleSubmit}>
-          <label className="login-form-label" htmlFor="email">
+        <form className="auth-form" onSubmit={handleSubmit} data-rise="0.1">
+          <label className="auth-field" htmlFor="email">
             Email
             <Input
+              id="email"
               name="email"
               value={email}
               onChange={(value) => setEmail(value)}
-              className="login-form-input"
+              className="auth-input"
               type="email"
+              placeholder="Your best email"
+              autoComplete="email"
+              required
             />
           </label>
-          <label htmlFor="password" className="login-form-label">
+          <label htmlFor="password" className="auth-field">
             Password
             <Input
               name="password"
               value={password}
               onChange={(value) => setPassword(value)}
-              className="login-form-input"
+              id="password"
+              className="auth-input"
               type={isPasswordVisible ? "text" : "password"}
+              placeholder="Your password"
+              autoComplete="current-password"
+              required
             />
-            <img
-              src={isPasswordVisible ? eyeClosed : eyeOpen}
-              alt=""
+            <button
+              type="button"
               onClick={togglePasswordVisibility}
               className="toggle-password"
-            />
+              aria-label={isPasswordVisible ? "Hide password" : "Show password"}
+            >
+              {isPasswordVisible ? "Hide" : "Show"}
+            </button>
           </label>
 
-          <button className="login-form-button" type="submit">
-            Login
+          <button className="nn-btn nn-btn--solid auth-submit" type="submit">
+            Log in
           </button>
         </form>
         {statusComponent}
-        <div className="login-footer">
-          Don`t have an account yet?{" "}
-          <Link to={"/signup"} className="login-footer-link">
-            Signup
+        <div className="auth-footer">
+          Don&apos;t have an account yet?{" "}
+          <Link to={"/signup"} state={{ from }} className="auth-link">
+            Sign up
           </Link>
         </div>
       </div>

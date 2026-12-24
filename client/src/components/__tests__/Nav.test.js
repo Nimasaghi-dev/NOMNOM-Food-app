@@ -4,8 +4,7 @@ import { MemoryRouter } from "react-router-dom";
 
 /**
  * We render the App so the Nav is exercised through real routing,
- * keeping the test user-centric. The Nav lives on the Menu page,
- * which needs the CartProvider.
+ * keeping the test user-centric.
  */
 import App from "../../App";
 import { CartProvider } from "../../context/CartContext";
@@ -28,7 +27,7 @@ const renderAt = (path) =>
 
 describe("Navigation", () => {
   it("Clicking the About Us link should go to the About page", async () => {
-    renderAt("/menu");
+    renderAt("/");
 
     fireEvent.click(await screen.findByTestId(TEST_ID_NAV.linkToAboutUs));
 
@@ -39,8 +38,8 @@ describe("Navigation", () => {
     );
   });
 
-  it("Clicking the Home link should go to the Home page", async () => {
-    renderAt("/menu");
+  it("Clicking the restaurants link should go to the restaurant list", async () => {
+    renderAt("/about-us");
 
     fireEvent.click(await screen.findByTestId(TEST_ID_NAV.linkToHome));
 

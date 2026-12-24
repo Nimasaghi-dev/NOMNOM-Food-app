@@ -20,6 +20,8 @@ model User {
   reviews    Int      @default(0)
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
+
+  placedOrders Order[]
 }
 
 model Restaurant {
@@ -29,6 +31,10 @@ model Restaurant {
   phone     String
   email     String   @unique
   cuisine   String
+  // URL-friendly unique name, e.g. "zafraan" for /restaurants/zafraan
+  slug        String? @unique
+  tagline     String?
+  description String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -45,6 +51,8 @@ model Item {
   // "starter" | "main_dish" | "desserts" | "drinks" (kept as String for flexibility)
   category     String
   imgId        Int
+  // Short labels shown on the menu: "V" vegetarian, "VG" vegan, "S" spicy, "SIG" signature
+  tags         String[] @default([])
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
@@ -69,6 +77,12 @@ model Order {
 
   restaurantId  String?
   restaurant    Restaurant? @relation(fields: [restaurantId], references: [id], onDelete: SetNull)
+
+  // The user who placed the order (null for orders created before login was required)
+  userId        String?
+  user          User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
 }
 
 model Review {

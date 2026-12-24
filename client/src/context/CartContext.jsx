@@ -31,13 +31,18 @@ export const CartProvider = ({ children }) => {
     });
   };
 
+  // Empty the cart (used after an order has been placed)
+  const clearCart = () => setCartItems([]);
+
   useEffect(() => {
     // Persist cart in local storage whenever it changes
     localStorage.setItem("cartItems", JSON.stringify(cartItems));
   }, [cartItems]);
 
   return (
-    <CartContext.Provider value={{ cartItems, addToCart, removeFromCart }}>
+    <CartContext.Provider
+      value={{ cartItems, addToCart, removeFromCart, clearCart }}
+    >
       {children}
     </CartContext.Provider>
   );

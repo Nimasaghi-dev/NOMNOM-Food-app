@@ -21,7 +21,7 @@ module.exports = {
   module: {
     rules: [
       {
-        test: /\.(png|jp(e*)g|svg|gif)$/,
+        test: /\.(png|jp(e*)g|svg|gif|webp)$/,
         use: ["file-loader"],
       },
       {
@@ -62,7 +62,7 @@ module.exports = {
     proxy: [
       {
         context: ["/api", "/auth"],
-        target: "http://localhost:3000",
+        target: process.env.API_PROXY_TARGET || "http://localhost:3000",
         changeOrigin: true,
       },
     ],

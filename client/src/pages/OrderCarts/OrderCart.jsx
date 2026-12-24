@@ -8,23 +8,7 @@ import PropTypes from "prop-types";
 
 const OrderCart = ({ isCartOpen, toggleCart }) => {
   const { cartItems, removeFromCart } = useCart();
-  // const [, setPizzaData] = useState([]);
   const navigate = useNavigate();
-
-  // // Fetch pizza data from an API or database
-  // useEffect(() => {
-  //   const fetchPizzaData = async () => {
-  //     try {
-  //       const response = await fetch("/api/pizzas");
-  //       const data = await response.json();
-  //       setPizzaData(data);
-  //     } catch (error) {
-  //       toast.error("Failed to fetch pizza data");
-  //     }
-  //   };
-
-  //   fetchPizzaData();
-  // }, []);
 
   const cartText = (items) => {
     if (items === 0) {
@@ -38,9 +22,9 @@ const OrderCart = ({ isCartOpen, toggleCart }) => {
     return `You have ${items} items in the cart`;
   };
 
-  const totalAmount = parseFloat(
-    cartItems.reduce((total, item) => total + item.price, 0).toFixed(2),
-  );
+  const totalAmount = cartItems
+    .reduce((total, item) => total + item.price, 0)
+    .toFixed(2);
 
   const handleCheckout = () => {
     if (cartItems.length === 0) {
@@ -51,12 +35,22 @@ const OrderCart = ({ isCartOpen, toggleCart }) => {
   };
 
   return (
-    <div className={`cart-sidebar ${isCartOpen ? "open" : ""}`}>
+    <aside
+      className={`cart-sidebar ${isCartOpen ? "open" : ""}`}
+      aria-hidden={!isCartOpen}
+      aria-label="Order cart"
+      data-lenis-prevent
+    >
       <div className="order-cart-header">
-        <button onClick={toggleCart} className="close-button">
+        <button
+          onClick={toggleCart}
+          className="close-button"
+          aria-label="Close cart"
+          type="button"
+        >
           &times;
         </button>
-        <h1 className="order-title">Order Cart</h1>
+        <h2 className="order-title">Your order</h2>
         <p className="order-text">{cartText(cartItems.length)}</p>
       </div>
       <ul className="order-cart-list">
@@ -70,14 +64,18 @@ const OrderCart = ({ isCartOpen, toggleCart }) => {
       </ul>
       <div className="order-cart-footer">
         <p className="order-cart-footer-text">
-          Total:
+          Total
           <span className="order-cart-footer-price">€{totalAmount}</span>
         </p>
-        <button onClick={handleCheckout} className="order-cart-footer-btn">
+        <button
+          onClick={handleCheckout}
+          className="blob-btn order-cart-footer-btn"
+          type="button"
+        >
           Checkout
         </button>
       </div>
-    </div>
+    </aside>
   );
 };
 

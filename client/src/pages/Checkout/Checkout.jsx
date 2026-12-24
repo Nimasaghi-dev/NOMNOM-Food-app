@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { useCart } from "../../context/CartContext";
+import { useAuth } from "../../context/AuthContext";
 import useFetch from "../../hooks/useFetch";
 import BackBtn from "../../components/BackBtn";
+import { HOME_PATH } from "../../util/routes";
 import "../../styles/checkout.css";
 
 // ── helpers ──────────────────────────────────────────────────────────────────
@@ -33,16 +35,26 @@ const maskCardNumber = (value) => {
 // ── payment method definitions ────────────────────────────────────────────────
 
 const PAYMENT_METHODS = [
-  { id: "cash", label: "Cash on Delivery", icon: "💵" },
-  { id: "card", label: "Credit / Debit Card", icon: "💳" },
-  { id: "paypal", label: "PayPal", icon: "🅿️" },
+  { id: "cash", label: "Cash on Delivery", icon: "€" },
+  { id: "card", label: "Credit / Debit Card", icon: "▭" },
+  { id: "paypal", label: "PayPal", icon: "P" },
 ];
 
 // ── component ─────────────────────────────────────────────────────────────────
 
 const Checkout = () => {
   const navigate = useNavigate();
-  const { cartItems } = useCart();
+  const { cartItems, clearCart } = useCart();
+  const { user, isChecking, refreshUser } = useAuth();
+
+  // Ordering needs an account: send visitors to log in, then bring them back
+  useEffect(() => {
+    if (isChecking || user) return;
+    toast.info("Please log in to place your order.", {
+      toastId: "login-required",
+    });
+    navigate("/login", { replace: true, state: { from: "/checkout" } });
+  }, [isChecking, user]);
 
   // Form state
   const [address, setAddress] = useState("");
@@ -60,7 +72,8 @@ const Checkout = () => {
 
   const onOrderSuccess = () => {
     localStorage.setItem("deliveryAddress", address);
-    toast.success("🎉 Order placed! Get ready for your food.");
+    clearCart();
+    toast.success("Order placed! Get ready for your food.");
     navigate("/order-tracking");
   };
 
@@ -72,7 +85,14 @@ const Checkout = () => {
   useEffect(() => () => cancelFetch(), []);
 
   useEffect(() => {
-    if (error) toast.error("Could not place order. Please try again.");
+    if (!error) return;
+    toast.error(
+      typeof error === "string"
+        ? error
+        : "Could not place order. Please try again.",
+    );
+    // The session may have expired: re-check, which redirects to login if so
+    refreshUser();
   }, [error]);
 
   const handleSubmit = (e) => {
@@ -120,6 +140,8 @@ const Checkout = () => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         items: orderItems,
+        // A cart only ever holds dishes of one restaurant
+        restaurant_id: cartItems[0]?.restaurantId,
         total_amount: totalAmount,
         address,
         // Send the human-readable label so it's readable in the DB
@@ -136,192 +158,208 @@ const Checkout = () => {
         <h1 className="checkout-title">Checkout</h1>
       </div>
 
-      <form onSubmit={handleSubmit} className="checkout-form">
-        {/* ── Delivery address ── */}
-        <section className="checkout-section">
-          <h2 className="checkout-section-title">📍 Delivery Address</h2>
-          <input
-            className="checkout-address-input"
-            id="address"
-            type="text"
-            value={address}
-            onChange={(e) => setAddress(e.target.value)}
-            required
-            placeholder="Street, city, postcode…"
-          />
-        </section>
+      {cartItems.length === 0 ? (
+        <div className="checkout-form">
+          <section className="checkout-section">
+            <h2 className="checkout-section-title">Your order is empty</h2>
+            <p>Pick a restaurant and add a few dishes to get started.</p>
+            <div>
+              <Link className="nn-btn nn-btn--solid" to={HOME_PATH}>
+                Browse restaurants
+              </Link>
+            </div>
+          </section>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit} className="checkout-form">
+          {/* ── Delivery address ── */}
+          <section className="checkout-section">
+            <h2 className="checkout-section-title">Delivery address</h2>
+            <input
+              className="checkout-address-input"
+              id="address"
+              type="text"
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+              required
+              placeholder="Street, city, postcode…"
+            />
+          </section>
 
-        {/* ── Order summary ── */}
-        <section className="checkout-section">
-          <h2 className="checkout-section-title">🧾 Order Summary</h2>
-          <ul className="checkout-order-summary-list">
-            {cartItems.map((item, index) => (
-              <li className="checkout-order-summary-item" key={index}>
-                <span className="checkout-order-summary-item-name">
-                  {item.food_name}
-                </span>
-                <span className="checkout-order-summary-item-price">
-                  €{item.price.toFixed(2)}
-                </span>
-              </li>
-            ))}
-          </ul>
-          <div className="checkout-total-row">
-            <span>Total</span>
-            <span className="checkout-total-amount">
-              €{totalAmount.toFixed(2)}
-            </span>
-          </div>
-        </section>
+          {/* ── Order summary ── */}
+          <section className="checkout-section">
+            <h2 className="checkout-section-title">Order summary</h2>
+            <ul className="checkout-order-summary-list">
+              {cartItems.map((item, index) => (
+                <li className="checkout-order-summary-item" key={index}>
+                  <span className="checkout-order-summary-item-name">
+                    {item.food_name}
+                  </span>
+                  <span className="checkout-order-summary-item-price">
+                    €{item.price.toFixed(2)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <div className="checkout-total-row">
+              <span>Total</span>
+              <span className="checkout-total-amount">
+                €{totalAmount.toFixed(2)}
+              </span>
+            </div>
+          </section>
 
-        {/* ── Payment method ── */}
-        <section className="checkout-section">
-          <h2 className="checkout-section-title">💳 Payment Method</h2>
+          {/* ── Payment method ── */}
+          <section className="checkout-section">
+            <h2 className="checkout-section-title">Payment method</h2>
 
-          <div className="checkout-payment-methods">
-            {PAYMENT_METHODS.map((method) => (
-              <button
-                key={method.id}
-                type="button"
-                className={`checkout-payment-card ${
-                  selectedMethod === method.id ? "selected" : ""
-                }`}
-                onClick={() => setSelectedMethod(method.id)}
-              >
-                <span className="checkout-payment-card-icon">
-                  {method.icon}
-                </span>
-                <span className="checkout-payment-card-label">
-                  {method.label}
-                </span>
-                {/* Checkmark shown on the selected method */}
-                {selectedMethod === method.id && (
-                  <span className="checkout-payment-card-check">✓</span>
-                )}
-              </button>
-            ))}
-          </div>
+            <div className="checkout-payment-methods">
+              {PAYMENT_METHODS.map((method) => (
+                <button
+                  key={method.id}
+                  type="button"
+                  className={`checkout-payment-card ${
+                    selectedMethod === method.id ? "selected" : ""
+                  }`}
+                  onClick={() => setSelectedMethod(method.id)}
+                >
+                  <span className="checkout-payment-card-icon">
+                    {method.icon}
+                  </span>
+                  <span className="checkout-payment-card-label">
+                    {method.label}
+                  </span>
+                  {/* Checkmark shown on the selected method */}
+                  {selectedMethod === method.id && (
+                    <span className="checkout-payment-card-check">✓</span>
+                  )}
+                </button>
+              ))}
+            </div>
 
-          {/* Credit card details — only visible when "card" is selected */}
-          {selectedMethod === "card" && (
-            <div className="checkout-card-details">
-              {/* Live card preview */}
-              <div
-                className={`credit-card-preview ${cardFlipped ? "flipped" : ""}`}
-              >
-                <div className="credit-card-front">
-                  <div className="credit-card-chip" />
-                  <div className="credit-card-number">
-                    {maskCardNumber(cardNumber)}
-                  </div>
-                  <div className="credit-card-bottom">
-                    <div>
-                      <div className="credit-card-label">Card Holder</div>
-                      <div className="credit-card-value">
-                        {cardName || "FULL NAME"}
+            {/* Credit card details — only visible when "card" is selected */}
+            {selectedMethod === "card" && (
+              <div className="checkout-card-details">
+                {/* Live card preview */}
+                <div
+                  className={`credit-card-preview ${cardFlipped ? "flipped" : ""}`}
+                >
+                  <div className="credit-card-front">
+                    <div className="credit-card-chip" />
+                    <div className="credit-card-number">
+                      {maskCardNumber(cardNumber)}
+                    </div>
+                    <div className="credit-card-bottom">
+                      <div>
+                        <div className="credit-card-label">Card Holder</div>
+                        <div className="credit-card-value">
+                          {cardName || "FULL NAME"}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="credit-card-label">Expires</div>
+                        <div className="credit-card-value">
+                          {cardExpiry || "MM/YY"}
+                        </div>
                       </div>
                     </div>
-                    <div>
-                      <div className="credit-card-label">Expires</div>
-                      <div className="credit-card-value">
-                        {cardExpiry || "MM/YY"}
-                      </div>
+                  </div>
+                  <div className="credit-card-back">
+                    <div className="credit-card-stripe" />
+                    <div className="credit-card-cvv-wrap">
+                      <span className="credit-card-label">CVV</span>
+                      <span className="credit-card-cvv-value">
+                        {"•".repeat(cardCvv.length) || "•••"}
+                      </span>
                     </div>
                   </div>
                 </div>
-                <div className="credit-card-back">
-                  <div className="credit-card-stripe" />
-                  <div className="credit-card-cvv-wrap">
-                    <span className="credit-card-label">CVV</span>
-                    <span className="credit-card-cvv-value">
-                      {"•".repeat(cardCvv.length) || "•••"}
-                    </span>
-                  </div>
-                </div>
-              </div>
 
-              {/* Card input fields */}
-              <div className="checkout-card-fields">
-                <label className="checkout-card-field-label">
-                  Card Number
-                  <input
-                    className="checkout-card-input"
-                    type="text"
-                    inputMode="numeric"
-                    placeholder="1234 5678 9012 3456"
-                    value={cardNumber}
-                    onChange={(e) =>
-                      setCardNumber(formatCardNumber(e.target.value))
-                    }
-                    maxLength={19}
-                  />
-                </label>
-
-                <label className="checkout-card-field-label">
-                  Cardholder Name
-                  <input
-                    className="checkout-card-input"
-                    type="text"
-                    placeholder="Name on card"
-                    value={cardName}
-                    onChange={(e) => setCardName(e.target.value.toUpperCase())}
-                  />
-                </label>
-
-                <div className="checkout-card-row">
+                {/* Card input fields */}
+                <div className="checkout-card-fields">
                   <label className="checkout-card-field-label">
-                    Expiry Date
+                    Card Number
                     <input
                       className="checkout-card-input"
                       type="text"
                       inputMode="numeric"
-                      placeholder="MM/YY"
-                      value={cardExpiry}
+                      placeholder="1234 5678 9012 3456"
+                      value={cardNumber}
                       onChange={(e) =>
-                        setCardExpiry(formatExpiry(e.target.value))
+                        setCardNumber(formatCardNumber(e.target.value))
                       }
-                      maxLength={5}
+                      maxLength={19}
                     />
                   </label>
 
                   <label className="checkout-card-field-label">
-                    CVV
+                    Cardholder Name
                     <input
                       className="checkout-card-input"
                       type="text"
-                      inputMode="numeric"
-                      placeholder="•••"
-                      value={cardCvv}
+                      placeholder="Name on card"
+                      value={cardName}
                       onChange={(e) =>
-                        setCvv(e.target.value.replace(/\D/g, "").slice(0, 3))
+                        setCardName(e.target.value.toUpperCase())
                       }
-                      maxLength={3}
-                      // Flip the card when the user focuses on the CVV field
-                      onFocus={() => setCardFlipped(true)}
-                      onBlur={() => setCardFlipped(false)}
                     />
                   </label>
+
+                  <div className="checkout-card-row">
+                    <label className="checkout-card-field-label">
+                      Expiry Date
+                      <input
+                        className="checkout-card-input"
+                        type="text"
+                        inputMode="numeric"
+                        placeholder="MM/YY"
+                        value={cardExpiry}
+                        onChange={(e) =>
+                          setCardExpiry(formatExpiry(e.target.value))
+                        }
+                        maxLength={5}
+                      />
+                    </label>
+
+                    <label className="checkout-card-field-label">
+                      CVV
+                      <input
+                        className="checkout-card-input"
+                        type="text"
+                        inputMode="numeric"
+                        placeholder="•••"
+                        value={cardCvv}
+                        onChange={(e) =>
+                          setCvv(e.target.value.replace(/\D/g, "").slice(0, 3))
+                        }
+                        maxLength={3}
+                        // Flip the card when the user focuses on the CVV field
+                        onFocus={() => setCardFlipped(true)}
+                        onBlur={() => setCardFlipped(false)}
+                      />
+                    </label>
+                  </div>
                 </div>
               </div>
-            </div>
-          )}
+            )}
 
-          {/* PayPal placeholder */}
-          {selectedMethod === "paypal" && (
-            <div className="checkout-paypal-note">
-              🅿️ You will be redirected to PayPal after placing your order.
-            </div>
-          )}
-        </section>
+            {/* PayPal placeholder */}
+            {selectedMethod === "paypal" && (
+              <div className="checkout-paypal-note">
+                You will be redirected to PayPal after placing your order.
+              </div>
+            )}
+          </section>
 
-        <button
-          type="submit"
-          className="checkout-submit-btn"
-          disabled={isLoading}
-        >
-          {isLoading ? "Placing Order…" : "Place Order"}
-        </button>
-      </form>
+          <button
+            type="submit"
+            className="nn-btn nn-btn--solid checkout-submit-btn"
+            disabled={isLoading}
+          >
+            {isLoading ? "Placing order…" : "Place order"}
+          </button>
+        </form>
+      )}
     </div>
   );
 };

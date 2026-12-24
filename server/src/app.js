@@ -27,13 +27,13 @@ app.use(
   }),
 );
 
-// Auth routes: POST /api/signup, POST /api/login, POST /api/ (token verification)
+// Auth routes: POST /api/signup, POST /api/login, POST /api/logout, POST /api/ (token verification)
 app.use("/api", authRouter);
 
 // Menu routes: GET /api/menu, /api/menu/starters, /api/menu/pizzas, etc.
 app.use("/api/menu", menuRouter);
 
-// Restaurant routes: GET /api/restaurants
+// Restaurant routes: GET /api/restaurants, GET /api/restaurants/:slug/menu
 app.use("/api/restaurants", restaurantsRouter);
 
 // Order routes: GET/POST /api/order, PUT/DELETE /api/order/:id

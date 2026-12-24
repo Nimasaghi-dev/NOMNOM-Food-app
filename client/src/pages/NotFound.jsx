@@ -1,18 +1,31 @@
-import React from "react";
+import React, { useRef } from "react";
 import { Link } from "react-router-dom";
-import "../styles/not-found.css";
+import { revealAll, useGsap } from "../animation/motion";
+import { HOME_PATH } from "../util/routes";
 
 const NotFound = () => {
+  const root = useRef(null);
+  useGsap(() => revealAll(root.current), root);
+
   return (
-    <div className="not-found">
-      <h1 className="not-found-code">404</h1>
-      <p className="not-found-title">Page Not Found</p>
-      <p className="not-found-text">
+    <div className="nn-notfound" ref={root}>
+      <h1 className="nn-notfound-code" data-rise="">
+        404
+      </h1>
+      <p className="nn-eyebrow" data-rise="0.05">
+        Page not found
+      </p>
+      <p className="nn-script" data-rise="0.08">
+        lost your appetite?
+      </p>
+      <p className="nn-italic" data-rise="0.1">
         The page you are looking for does not exist or has moved.
       </p>
-      <Link className="not-found-link" to="/">
-        Back to start
-      </Link>
+      <div data-rise="0.15">
+        <Link className="nn-btn nn-btn--light" to={HOME_PATH}>
+          Back to the restaurants
+        </Link>
+      </div>
     </div>
   );
 };

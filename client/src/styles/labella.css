@@ -1,0 +1,133 @@
+/* ──────────────────────────────────────────────────────────────
+   La Bella Pizza — the pizzeria's own header.
+   ────────────────────────────────────────────────────────────── */
+
+.lb-header {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 100;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 18px var(--pad);
+  color: var(--ink);
+  pointer-events: none;
+  transition: transform 0.5s var(--ease-out);
+}
+
+.lb-header > * {
+  pointer-events: auto;
+}
+
+.lb-header.is-hidden {
+  transform: translateY(-120%);
+}
+
+.lb-header.is-light {
+  color: var(--white);
+}
+
+.lb-back {
+  justify-self: start;
+  gap: 8px;
+}
+
+.lb-logo {
+  display: grid;
+  justify-items: center;
+  font-family: var(--font-sticker);
+  font-size: clamp(26px, 2.8vw, 42px);
+  line-height: 0.9;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--red);
+  -webkit-text-stroke: 0.2em var(--white);
+  paint-order: stroke fill;
+  rotate: -2deg;
+  transition: transform 0.4s var(--ease-back);
+}
+
+.lb-logo:hover {
+  transform: rotate(-3deg) scale(1.06);
+}
+
+.lb-logo-sub {
+  font-size: 0.5em;
+  letter-spacing: 0.12em;
+  color: var(--amber);
+}
+
+.lb-actions {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: 12px;
+}
+
+.lb-order {
+  gap: 10px;
+}
+
+.lb-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--yellow);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1;
+  animation: lb-count-pop 0.4s var(--ease-back);
+}
+
+@keyframes lb-count-pop {
+  from {
+    transform: scale(0.4);
+  }
+}
+
+/* The footer wordmark is sized for six letters; "LA BELLA" has eight */
+.footer-wordmark--long {
+  font-size: 17.5vw;
+}
+
+.footer-note {
+  margin-top: 6px;
+  font-size: clamp(16px, 1.4vw, 22px);
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+@media (max-width: 760px) {
+  .lb-back-text,
+  .lb-menu-link {
+    display: none;
+  }
+
+  .lb-back {
+    padding-inline: 16px;
+  }
+
+  .footer-wordmark--long {
+    font-size: 15.5vw;
+  }
+}
+
+@media (max-width: 480px) {
+  .lb-header {
+    gap: 8px;
+  }
+
+  .lb-order {
+    padding-inline: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lb-count {
+    animation: none;
+  }
+}
