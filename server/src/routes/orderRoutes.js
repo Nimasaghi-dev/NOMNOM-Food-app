@@ -1,14 +1,25 @@
 import express from "express";
 import prisma from "../db/prisma.js";
+import requireAuth from "../middlewares/requireAuth.js";
 
 const router = express.Router();
 
+// Every order route needs a logged in user, and users only see their own orders
+router.use(requireAuth);
+
 const withId = (order) => ({ ...order, _id: order.id });
 
-// Getting all orders
+// Find an order by id, but only if it belongs to the logged in user
+const findOwnOrder = (id, userId) =>
+  prisma.order.findFirst({ where: { id, userId } });
+
+// Getting the orders of the logged in user, newest first
 router.get("/", async (req, res) => {
   try {
-    const orders = await prisma.order.findMany();
+    const orders = await prisma.order.findMany({
+      where: { userId: req.user.id },
+      orderBy: { createdAt: "desc" },
+    });
     res.json(orders.map(withId));
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -21,12 +32,24 @@ router.post("/", async (req, res) => {
     const { restaurant_id, total_amount, items, paymentMethod, address } =
       req.body;
 
+    if (!Array.isArray(items) || items.length === 0) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Your order has no items" });
+    }
+    if (!address || !String(address).trim()) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Please provide a delivery address" });
+    }
+
     const newOrder = await prisma.order.create({
       data: {
+        userId: req.user.id,
         // Only link a restaurant if one was provided (FK is optional)
         restaurantId: restaurant_id || null,
         total_amount,
-        items: items || [],
+        items,
         ...(paymentMethod ? { paymentMethod } : {}),
         address,
         // status defaults to "pending" as defined in the Prisma schema
@@ -54,6 +77,10 @@ router.put("/:id", async (req, res) => {
       paymentMethod,
     } = req.body;
 
+    if (!(await findOwnOrder(id, req.user.id))) {
+      return res.status(404).json({ message: "Order not found" });
+    }
+
     // Whitelist updatable fields so callers can't write arbitrary columns
     const data = {};
     if (restaurant_id !== undefined) data.restaurantId = restaurant_id || null;
@@ -75,6 +102,11 @@ router.put("/:id", async (req, res) => {
 router.delete("/:id", async (req, res) => {
   try {
     const { id } = req.params;
+
+    if (!(await findOwnOrder(id, req.user.id))) {
+      return res.status(404).json({ message: "Order not found" });
+    }
+
     await prisma.order.delete({ where: { id } });
     res.status(204).send();
   } catch (error) {

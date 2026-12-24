@@ -20,6 +20,8 @@ model User {
   reviews    Int      @default(0)
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
+
+  placedOrders Order[]
 }
 
 model Restaurant {
@@ -69,6 +71,12 @@ model Order {
 
   restaurantId  String?
   restaurant    Restaurant? @relation(fields: [restaurantId], references: [id], onDelete: SetNull)
+
+  // The user who placed the order (null for orders created before login was required)
+  userId        String?
+  user          User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
 }
 
 model Review {
