@@ -1,27 +1,13 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useRef } from "react";
 import Filters from "../../components/Filters";
 import { SmileyBadge, SplitHeading, Wave } from "../../components/Brand";
 import "../../styles/menu.css";
-import OrderCart from "../OrderCarts/OrderCart";
-import { useCart } from "../../context/CartContext";
-import { gsap, lockScroll, revealAll, useGsap } from "../../animation/motion";
+import { gsap, revealAll, useGsap } from "../../animation/motion";
 
 import heroPhoto from "../../img/brand/menu-hero.webp";
 
 const Menu = () => {
-  const [isCartOpen, setIsCartOpen] = useState(false);
-  const { cartItems } = useCart();
   const root = useRef(null);
-
-  const toggleCart = () => {
-    setIsCartOpen(!isCartOpen);
-  };
-
-  useEffect(() => {
-    // Lock page scroll while the cart drawer is open
-    lockScroll(isCartOpen);
-    return () => lockScroll(false);
-  }, [isCartOpen]);
 
   useGsap(() => {
     const booted = document.documentElement.dataset.booted === "true";
@@ -99,36 +85,6 @@ const Menu = () => {
       <section className="menu-body bg-cream">
         <Filters />
       </section>
-
-      {/* Floating cart button with a badge showing the number of items */}
-      <button
-        className="cart-fab"
-        onClick={toggleCart}
-        aria-label={`Open cart, ${cartItems.length} items`}
-        type="button"
-      >
-        <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
-          <path
-            d="M2 3h3l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.2L20.5 7H6.2"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <circle cx="9.5" cy="19.5" r="1.7" fill="currentColor" />
-          <circle cx="17.5" cy="19.5" r="1.7" fill="currentColor" />
-        </svg>
-        <span className="cart-badge" key={cartItems.length}>
-          {cartItems.length}
-        </span>
-      </button>
-
-      <OrderCart isCartOpen={isCartOpen} toggleCart={toggleCart} />
-      <div
-        className={`overlay ${isCartOpen ? "show" : ""}`}
-        onClick={toggleCart}
-      />
     </div>
   );
 };

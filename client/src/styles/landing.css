@@ -85,7 +85,7 @@
   justify-content: center;
   margin-top: -24%;
   font-family: var(--font-sticker);
-  font-size: min(12.6vw, 18.5vh);
+  font-size: min(10.4vw, 15.5vh);
   line-height: 0.8;
   color: var(--amber);
   -webkit-text-stroke: 0.1em var(--white);
@@ -458,7 +458,7 @@
     bottom: 19vh;
   }
   .hero-wordmark {
-    font-size: min(22vw, 13vh);
+    font-size: min(16.5vw, 11vh);
   }
   .hero-copy {
     width: 44vw;

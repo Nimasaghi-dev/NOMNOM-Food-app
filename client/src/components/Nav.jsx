@@ -3,18 +3,19 @@ import { Link, useLocation } from "react-router-dom";
 import LogoutBtn from "./LogoutBtn";
 import { useAuth } from "../context/AuthContext";
 import { Roll } from "./Brand";
+import { getLenis } from "../animation/motion";
+import { HOME_PATH } from "../util/routes";
 import "../styles/nav.css";
 
 import TEST_ID from "./Nav.testid";
 
 // Pages with a solid red background: header controls go light + yellow
 const RED_ROUTES = ["/about-us", "/login", "/signup"];
-const OTHER_ROUTES = ["/home", "/menu", "/checkout", "/order-tracking"];
+const OTHER_ROUTES = ["/checkout", "/order-tracking"];
 
 const Nav = () => {
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const lastY = useRef(0);
   const { pathname } = useLocation();
   const { user } = useAuth();
@@ -28,7 +29,6 @@ const Nav = () => {
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY;
-      setScrolled(y > window.innerHeight * 0.6);
       setHidden(y > 160 && y > lastY.current);
       lastY.current = y;
     };
@@ -48,17 +48,25 @@ const Nav = () => {
   const onRed =
     startsWithAny(RED_ROUTES) ||
     (pathname !== "/" && !startsWithAny(OTHER_ROUTES));
-  // The menu page opens on a dark photo, so its header is light until scrolled
-  const light = onRed || (!scrolled && pathname.startsWith("/menu"));
+  const light = onRed;
 
   const links = [
-    { to: "/", label: "Home" },
-    { to: "/home", label: "Restaurants", testId: TEST_ID.linkToHome },
-    { to: "/menu", label: "Menu" },
+    { to: HOME_PATH, label: "Restaurants", testId: TEST_ID.linkToHome },
     { to: "/about-us", label: "About us", testId: TEST_ID.linkToAboutUs },
     // Logged in users get a log out button in the panel footer instead
     ...(user ? [] : [{ to: "/login", label: "Log in" }]),
   ];
+
+  // "Order" leads to the restaurant list, where every order starts
+  const onOrderClick = (event) => {
+    // Already there: bring the restaurants into view
+    const list = document.getElementById("restaurants");
+    if (pathname !== HOME_PATH || !list) return;
+    event.preventDefault();
+    const lenis = getLenis();
+    if (lenis) lenis.scrollTo(list, { offset: -40 });
+    else list.scrollIntoView({ behavior: "smooth" });
+  };
 
   return (
     <>
@@ -72,12 +80,20 @@ const Nav = () => {
           light || open ? "is-light" : ""
         } ${open ? "is-open" : ""} ${onRed ? "on-red" : ""}`}
       >
-        <Link className="nav-brand" to="/" aria-label="NomNom start page">
+        <Link
+          className="nav-brand"
+          to={HOME_PATH}
+          aria-label="NomNom, all restaurants"
+        >
           NOMNOM
         </Link>
 
         <div className="nav-actions">
-          <Link className="pill nav-order" to="/menu">
+          <Link
+            className="pill nav-order"
+            to={HOME_PATH}
+            onClick={onOrderClick}
+          >
             <Roll>Order</Roll>
           </Link>
           <button

@@ -29,7 +29,7 @@ const Signup = () => {
     // Signing up also logs the user in (the server sets the token cookie).
     // Update who is logged in before moving on.
     await refreshUser();
-    navigate(from || "/home");
+    navigate(from || "/");
   };
 
   const { isLoading, error, performFetch, cancelFetch } = useFetch(

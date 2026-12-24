@@ -1,15 +1,24 @@
 import React, { lazy, Suspense, useEffect, useState } from "react";
-import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import {
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+  useParams,
+} from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import LoadingSpinner from "./components/LoadingSpinner";
 import Nav from "./components/Nav";
 import Footer from "./components/Footer";
 import SmoothScroll from "./animation/SmoothScroll";
 import { canAnimate } from "./animation/motion";
+import { HOME_PATH, LA_BELLA_MENU_PATH, LA_BELLA_PATH } from "./util/routes";
 
 // Route-based code-splitting: each page is loaded on demand, keeping the
 // initial bundle small.
-const StartPage = lazy(() => import("./pages/StartPage"));
+// La Bella Pizza's own page (the pizzeria's landing page)
+const LaBellaLayout = lazy(() => import("./pages/LaBella/LaBellaLayout"));
+const LaBella = lazy(() => import("./pages/StartPage"));
 const Login = lazy(() => import("./pages/Auth/Login"));
 const Signup = lazy(() => import("./pages/Auth/Signup"));
 const Home = lazy(() => import("./pages/Home/Home"));
@@ -24,8 +33,19 @@ const ZafraanLayout = lazy(() => import("./pages/Zafraan/ZafraanLayout"));
 const ZafraanHome = lazy(() => import("./pages/Zafraan/ZafraanHome"));
 const ZafraanMenu = lazy(() => import("./pages/Zafraan/ZafraanMenu"));
 
-// Pages that end with the shared call-to-action + big wordmark footer
-const FOOTER_ROUTES = ["/", "/home", "/menu", "/about-us"];
+// NOMNOM's own pages that end with the big wordmark footer
+const FOOTER_ROUTES = [HOME_PATH, "/about-us"];
+
+/** Old pizza menu links (/menu/pizzas) keep working after the move. */
+const OldMenuRedirect = () => {
+  const { filter } = useParams();
+  return (
+    <Navigate
+      to={filter ? `${LA_BELLA_MENU_PATH}/${filter}` : LA_BELLA_MENU_PATH}
+      replace
+    />
+  );
+};
 
 /** Full-screen splash shown once per page load while fonts and art settle. */
 const Preloader = () => {
@@ -54,31 +74,33 @@ const Preloader = () => {
 
 const App = () => {
   const { pathname } = useLocation();
-  // Restaurants with their own theme bring their own header and footer
-  const isThemedRestaurant = pathname.startsWith("/restaurants/zafraan");
-  const showFooter =
-    FOOTER_ROUTES.includes(pathname) || pathname.startsWith("/menu/");
+  // Every restaurant brings its own header and footer; NOMNOM's are only
+  // shown on NOMNOM's own pages
+  const inRestaurant = pathname.startsWith("/restaurants/");
+  const showFooter = FOOTER_ROUTES.includes(pathname);
 
   return (
     <>
       <Preloader />
       <SmoothScroll />
-      {!isThemedRestaurant && <Nav />}
+      {!inRestaurant && <Nav />}
       <main className="App">
         <Suspense fallback={<LoadingSpinner />}>
           <Routes>
-            <Route path="/" element={<StartPage />} />
+            <Route path={HOME_PATH} element={<Home />} />
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
-            <Route path="/home" element={<Home />} />
-            <Route path="/menu" element={<Menu />}>
-              <Route path="" element={<MenuList />} />
-              <Route path=":filter" element={<MenuList />} />
+            <Route path={LA_BELLA_PATH} element={<LaBellaLayout />}>
+              <Route index element={<LaBella />} />
+              <Route path="menu" element={<Menu />}>
+                <Route path="" element={<MenuList />} />
+                <Route path=":filter" element={<MenuList />} />
+              </Route>
             </Route>
-            <Route
-              path="/restaurants/la-bella-pizza"
-              element={<Navigate to="/menu" replace />}
-            />
+            {/* Addresses from before every restaurant had its own pages */}
+            <Route path="/home" element={<Navigate to={HOME_PATH} replace />} />
+            <Route path="/menu" element={<OldMenuRedirect />} />
+            <Route path="/menu/:filter" element={<OldMenuRedirect />} />
             <Route path="/restaurants/zafraan" element={<ZafraanLayout />}>
               <Route index element={<ZafraanHome />} />
               <Route path="menu" element={<ZafraanMenu />} />

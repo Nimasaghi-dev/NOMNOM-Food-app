@@ -110,8 +110,8 @@ const AboutUs = () => {
           is just a tap away.
         </p>
         <div data-rise="0.1">
-          <BlobLink to="/menu" variant="ghost">
-            Order now
+          <BlobLink to="/" variant="ghost">
+            Find a restaurant
           </BlobLink>
         </div>
         <Wave fill="var(--cream)" />

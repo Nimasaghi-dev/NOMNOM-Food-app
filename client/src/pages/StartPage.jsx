@@ -8,6 +8,7 @@ import {
   Wave,
 } from "../components/Brand";
 import { gsap, revealAll, useGsap } from "../animation/motion";
+import { LA_BELLA_MENU_PATH } from "../util/routes";
 import "../styles/landing.css";
 
 import pizzaHero from "../img/brand/pizza-hero.webp";
@@ -233,8 +234,6 @@ const StartPage = () => {
     <div className="page landing" ref={root}>
       {/* ── Hero ───────────────────────────────────────────────────── */}
       <section className="hero bg-cream">
-        <p className="hero-eyebrow">Est. 2025 — Amsterdam, NL</p>
-
         <SplitHeading
           as="h1"
           text="The Pizza"
@@ -255,7 +254,7 @@ const StartPage = () => {
             <Eyes className="hero-eyes" />
           </div>
           <p className="hero-wordmark" aria-hidden="true">
-            {[..."NOMNOM"].map((char, i) => (
+            {[..."LA BELLA"].map((char, i) => (
               <span key={i}>{char}</span>
             ))}
           </p>
@@ -291,12 +290,12 @@ const StartPage = () => {
         </span>
         <SplitHeading text={"Hot cheesy\nfully loaded"} className="display" />
         <p className="intro-text" data-rise="">
-          NomNom brings the neighbourhood pizzeria to your couch. Honest
+          La Bella brings the neighbourhood pizzeria to your couch. Honest
           ingredients, a blazing oven and zero shortcuts — fully loaded, hot,
           and crafted fresh.
         </p>
         <div data-rise="0.1">
-          <BlobLink to="/menu">Order now</BlobLink>
+          <BlobLink to={LA_BELLA_MENU_PATH}>Order now</BlobLink>
         </div>
 
         <div className="trio">

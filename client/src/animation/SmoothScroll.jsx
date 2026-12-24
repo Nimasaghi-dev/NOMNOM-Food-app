@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
+import { LA_BELLA_MENU_PATH } from "../util/routes";
 import Lenis from "lenis";
 import { canAnimate, gsap, ScrollTrigger, setLenis, getLenis } from "./motion";
 
@@ -41,7 +42,8 @@ const SmoothScroll = () => {
   useEffect(() => {
     // Switching between menu categories should not jump back to the top
     const withinMenu =
-      previousPath.current.startsWith("/menu") && pathname.startsWith("/menu");
+      previousPath.current.startsWith(LA_BELLA_MENU_PATH) &&
+      pathname.startsWith(LA_BELLA_MENU_PATH);
     const changed = previousPath.current !== pathname;
     previousPath.current = pathname;
     if (changed && withinMenu) return;

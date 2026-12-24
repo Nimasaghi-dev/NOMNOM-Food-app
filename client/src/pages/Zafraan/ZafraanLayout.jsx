@@ -122,7 +122,7 @@ const ZafraanLayout = () => {
       <div className="zf-stars" aria-hidden="true" />
 
       <header className={`zf-header ${scrolled ? "is-solid" : ""}`}>
-        <Link className="zf-back" to="/home">
+        <Link className="zf-back" to="/">
           <span aria-hidden="true">←</span>
           <span className="zf-back-text">All restaurants</span>
         </Link>
@@ -192,7 +192,7 @@ const ZafraanLayout = () => {
           <div className="zf-footer-col">
             <p className="zf-eyebrow">Explore</p>
             <Link to={`${ZAFRAAN_PATH}/menu`}>The menu</Link>
-            <Link to="/home">All restaurants</Link>
+            <Link to="/">All restaurants</Link>
             {!user && <Link to="/login">Log in</Link>}
           </div>
         </div>

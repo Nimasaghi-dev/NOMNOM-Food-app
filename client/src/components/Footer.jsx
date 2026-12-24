@@ -1,5 +1,7 @@
 import React, { useRef } from "react";
-import { Link } from "react-router-dom";
+import PropTypes from "prop-types";
+import { Link, useLocation } from "react-router-dom";
+import { HOME_PATH, LA_BELLA_MENU_PATH } from "../util/routes";
 import { BlobLink, Roll, SliceMascot, SplitHeading } from "./Brand";
 import { gsap, revealAll, useGsap } from "../animation/motion";
 import "../styles/footer.css";
@@ -10,19 +12,28 @@ import tomato from "../img/brand/tomato.webp";
 import mushroom from "../img/brand/mushroom.webp";
 import cherry from "../img/brand/cherry.webp";
 
+// NOMNOM's own footer links
 const LINKS = [
-  { to: "/", label: "Home" },
-  { to: "/menu", label: "Menu" },
-  { to: "/home", label: "Restaurants" },
+  { to: HOME_PATH, label: "Restaurants" },
   { to: "/about-us", label: "About" },
 ];
 
 /**
- * Closing call-to-action + footer with the giant wordmark. Shared by every
- * marketing-style page.
+ * Footer with a giant wordmark. NOMNOM uses it as is; La Bella Pizza passes
+ * its own name and links and opens it with the pizzeria's call-to-action
+ * (`pizza`).
  */
-const Footer = () => {
+const Footer = ({
+  pizza = false,
+  wordmark = "NOMNOM",
+  links = LINKS,
+  tagline = "Good kitchens · Brought to your door · Est. 2025",
+  note = `© ${new Date().getFullYear()} NomNom — All rights reserved`,
+}) => {
   const root = useRef(null);
+  const { pathname } = useLocation();
+  // On the menu itself "Order now" would lead nowhere, so offer the way back
+  const onPizzaMenu = pathname.startsWith(LA_BELLA_MENU_PATH);
 
   useGsap(() => {
     revealAll(root.current);
@@ -48,6 +59,8 @@ const Footer = () => {
       scrollTrigger: { trigger: ".footer-wordmark", start: "top 90%" },
     });
 
+    if (!pizza) return;
+
     gsap.from(".cta-photo", {
       clipPath: "inset(100% 0 0 0 round 40px)",
       duration: 1.2,
@@ -67,36 +80,42 @@ const Footer = () => {
 
   return (
     <div ref={root}>
-      <section className="cta bg-cream">
-        <div className="cta-copy">
-          <span className="sticker" data-pop="">
-            Feel it
-          </span>
-          <SplitHeading
-            text={"Taste the\ndifference"}
-            className="display display--sm cta-title"
-          />
-          <p className="cta-text" data-rise="">
-            Baked for the bold, built for the hungry. Dive into blistered
-            crusts, stretchy mozzarella and toppings that actually taste like
-            something.
-          </p>
-          <div data-rise="0.1">
-            <BlobLink to="/menu">Order now</BlobLink>
+      {pizza && (
+        <section className="cta bg-cream">
+          <div className="cta-copy">
+            <span className="sticker" data-pop="">
+              Feel it
+            </span>
+            <SplitHeading
+              text={"Taste the\ndifference"}
+              className="display display--sm cta-title"
+            />
+            <p className="cta-text" data-rise="">
+              Baked for the bold, built for the hungry. Dive into blistered
+              crusts, stretchy mozzarella and toppings that actually taste like
+              something.
+            </p>
+            <div data-rise="0.1">
+              {onPizzaMenu ? (
+                <BlobLink to={HOME_PATH}>More restaurants</BlobLink>
+              ) : (
+                <BlobLink to={LA_BELLA_MENU_PATH}>Order now</BlobLink>
+              )}
+            </div>
           </div>
-        </div>
-        <div className="cta-mascot" data-pop="0.2">
-          <SliceMascot className="float" />
-        </div>
-        <div className="cta-photo">
-          <img src={ctaPhoto} alt="Friends sharing a pepperoni pizza" />
-        </div>
-      </section>
+          <div className="cta-mascot" data-pop="0.2">
+            <SliceMascot className="float" />
+          </div>
+          <div className="cta-photo">
+            <img src={ctaPhoto} alt="Friends sharing a pepperoni pizza" />
+          </div>
+        </section>
+      )}
 
       <footer className="footer bg-cream">
         <div className="footer-top">
           <ul className="footer-links">
-            {LINKS.map((link) => (
+            {links.map((link) => (
               <li key={link.to}>
                 <Link to={link.to} className="footer-link">
                   <Roll>{link.label}</Roll>
@@ -104,19 +123,20 @@ const Footer = () => {
               </li>
             ))}
           </ul>
-          <p className="footer-text">
-            &copy; {new Date().getFullYear()} NomNom — All rights reserved
-          </p>
+          <p className="footer-text">{note}</p>
         </div>
-        <p className="footer-tagline">
-          Blistered crusts · Stretchy cheese · Est. 2025
-        </p>
+        <p className="footer-tagline">{tagline}</p>
 
         <div className="footer-wordmark-wrap">
-          <p className="footer-wordmark" aria-label="NomNom">
-            {[..."NOMNOM"].map((char, i) => (
+          <p
+            className={`footer-wordmark ${
+              wordmark.length > 6 ? "footer-wordmark--long" : ""
+            }`}
+            aria-label={wordmark}
+          >
+            {[...wordmark].map((char, i) => (
               <span key={i} aria-hidden="true">
-                {char}
+                {char === " " ? "\u00a0" : char}
               </span>
             ))}
           </p>
@@ -128,6 +148,19 @@ const Footer = () => {
       </footer>
     </div>
   );
+};
+
+Footer.propTypes = {
+  pizza: PropTypes.bool,
+  wordmark: PropTypes.string,
+  links: PropTypes.arrayOf(
+    PropTypes.shape({
+      to: PropTypes.string.isRequired,
+      label: PropTypes.string.isRequired,
+    }),
+  ),
+  tagline: PropTypes.string,
+  note: PropTypes.string,
 };
 
 export default Footer;

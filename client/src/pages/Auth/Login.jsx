@@ -25,7 +25,7 @@ const Login = () => {
     // The server just set the token cookie: update who is logged in before
     // moving on, so pages that need a user (e.g. checkout) already see one
     await refreshUser();
-    navigate(from || "/home");
+    navigate(from || "/");
   };
 
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);

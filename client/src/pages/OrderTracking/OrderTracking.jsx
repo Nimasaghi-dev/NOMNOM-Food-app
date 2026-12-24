@@ -91,11 +91,11 @@ const OrderTracking = () => {
         <button
           onClick={() => {
             clearLS();
-            navigate("/home");
+            navigate("/");
           }}
           className="blob-btn order-tracking-button"
         >
-          Back to Home
+          Back to restaurants
         </button>
       </div>
     </div>

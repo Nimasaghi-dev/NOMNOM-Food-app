@@ -2,6 +2,7 @@ import React, { useRef } from "react";
 import { NavLink, Outlet, useParams } from "react-router-dom";
 import { SplitHeading } from "./Brand";
 import { gsap, useGsap } from "../animation/motion";
+import { LA_BELLA_MENU_PATH } from "../util/routes";
 
 const FILTERS = ["All", "Starters", "Pizzas", "Desserts", "Drinks"];
 
@@ -61,7 +62,11 @@ const Filters = () => {
         {FILTERS.map((name) => (
           <li key={name} className="filters-item">
             <NavLink
-              to={name === "All" ? "/menu" : `/menu/${name.toLowerCase()}`}
+              to={
+                name === "All"
+                  ? LA_BELLA_MENU_PATH
+                  : `${LA_BELLA_MENU_PATH}/${name.toLowerCase()}`
+              }
               end={name === "All"}
               preventScrollReset
               className={({ isActive }) =>
