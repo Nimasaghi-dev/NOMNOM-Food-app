@@ -28,11 +28,11 @@ const connectDB = async () => {
     }
   }
 
-  // Idempotent: adds restaurant slugs and the Zafraan demo restaurant when
+  // Idempotent: adds restaurant slugs and the demo restaurants when
   // they are missing. Never touches users, orders or existing menu items.
   const { ensureDemoRestaurants } = await import("./demoRestaurants.js");
   if (await ensureDemoRestaurants()) {
-    logInfo("Added the Zafraan demo restaurant and its menu");
+    logInfo("Added demo restaurants and their menus");
   }
 };
 

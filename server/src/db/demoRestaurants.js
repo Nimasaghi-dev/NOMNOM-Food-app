@@ -3,6 +3,7 @@ import prisma from "./prisma.js";
 // Slugs identify a restaurant in URLs (e.g. /restaurants/zafraan)
 export const PIZZA_SLUG = "la-bella-pizza";
 export const ZAFRAAN_SLUG = "zafraan";
+export const REYHOON_SLUG = "reyhoon";
 
 const zafraan = {
   slug: ZAFRAAN_SLUG,
@@ -263,6 +264,232 @@ const zafraanItems = [
   },
 ];
 
+const reyhoon = {
+  slug: REYHOON_SLUG,
+  name: "Reyhoon",
+  tagline: "Saffron, charcoal & fresh herbs",
+  description:
+    "A Persian kitchen in Amsterdam: charcoal kebabs, slow herb stews, saffron rice and tea from the samovar.",
+  address: "Prinsengracht 318, Amsterdam, Netherlands",
+  phone: "+31 20 555 0177",
+  email: "salam.reyhoon@example.com",
+  cuisine: "Persian",
+};
+
+// category: "mazeh" | "kabab" | "khoresh" | "polo" | "shirini" | "nooshidani"
+// tags: "V" vegetarian, "SIG" house signature
+const reyhoonItems = [
+  {
+    imgId: 201,
+    category: "mazeh",
+    food_name: "Kashk-e Bademjan",
+    description: "Smoked aubergine, whey, fried mint, walnut and crisp onion.",
+    price: 8.5,
+    tags: ["V", "SIG"],
+  },
+  {
+    imgId: 202,
+    category: "mazeh",
+    food_name: "Mirza Ghasemi",
+    description:
+      "Charred aubergine, tomato, garlic and a soft egg, from the Caspian north.",
+    price: 8.5,
+    tags: ["V"],
+  },
+  {
+    imgId: 203,
+    category: "mazeh",
+    food_name: "Sabzi Khordan",
+    description: "Fresh herbs, feta, walnuts and radish with warm flatbread.",
+    price: 7.5,
+    tags: ["V"],
+  },
+  {
+    imgId: 204,
+    category: "mazeh",
+    food_name: "Ash Reshteh",
+    description: "Thick herb, bean and noodle soup with whey and fried mint.",
+    price: 8,
+    tags: ["V"],
+  },
+  {
+    imgId: 205,
+    category: "kabab",
+    food_name: "Kabab Koobideh",
+    description:
+      "Two skewers of minced lamb, grilled tomato, saffron rice and raw onion.",
+    price: 17.5,
+    tags: ["SIG"],
+  },
+  {
+    imgId: 206,
+    category: "kabab",
+    food_name: "Joojeh Kabab",
+    description:
+      "Chicken in saffron, lemon and yoghurt, grilled over charcoal.",
+    price: 16.5,
+    tags: [],
+  },
+  {
+    imgId: 207,
+    category: "kabab",
+    food_name: "Kabab Bakhtiari",
+    description: "Lamb fillet and chicken on one skewer, with grilled peppers.",
+    price: 21,
+    tags: [],
+  },
+  {
+    imgId: 208,
+    category: "kabab",
+    food_name: "Reyhoon Mixed Grill",
+    description: "Koobideh, joojeh, lamb chops and wings for two to share.",
+    price: 39,
+    tags: ["SIG"],
+  },
+  {
+    imgId: 209,
+    category: "khoresh",
+    food_name: "Ghormeh Sabzi",
+    description: "Slow-cooked herbs, lamb, kidney beans and dried lime.",
+    price: 17,
+    tags: ["SIG"],
+  },
+  {
+    imgId: 210,
+    category: "khoresh",
+    food_name: "Gheimeh",
+    description: "Lamb, yellow split peas and dried lime, topped with potato.",
+    price: 16.5,
+    tags: [],
+  },
+  {
+    imgId: 211,
+    category: "khoresh",
+    food_name: "Fesenjan",
+    description: "Chicken in a walnut and pomegranate molasses sauce.",
+    price: 18,
+    tags: [],
+  },
+  {
+    imgId: 212,
+    category: "khoresh",
+    food_name: "Tas Kabab",
+    description: "Lamb, tomato and quince stewed until spoon-soft.",
+    price: 17.5,
+    tags: [],
+  },
+  {
+    imgId: 213,
+    category: "polo",
+    food_name: "Zereshk Polo ba Morgh",
+    description: "Saffron chicken with barberry rice and pistachio.",
+    price: 17.5,
+    tags: ["SIG"],
+  },
+  {
+    imgId: 214,
+    category: "polo",
+    food_name: "Tahchin",
+    description: "Baked saffron and yoghurt rice cake, chicken, barberries.",
+    price: 16,
+    tags: [],
+  },
+  {
+    imgId: 215,
+    category: "polo",
+    food_name: "Baghali Polo ba Mahicheh",
+    description: "Dill and broad bean rice with a braised lamb shank.",
+    price: 23,
+    tags: [],
+  },
+  {
+    imgId: 216,
+    category: "polo",
+    food_name: "Shirin Polo",
+    description:
+      "Jewelled rice with orange peel, almond, pistachio and carrot.",
+    price: 13.5,
+    tags: ["V"],
+  },
+  {
+    imgId: 217,
+    category: "polo",
+    food_name: "Chelo ba Tahdig",
+    description: "Steamed saffron rice with its golden crust.",
+    price: 6.5,
+    tags: ["V"],
+  },
+  {
+    imgId: 218,
+    category: "shirini",
+    food_name: "Bastani Sonnati",
+    description: "Saffron and rose water ice cream with pistachio.",
+    price: 7.5,
+    tags: ["V", "SIG"],
+  },
+  {
+    imgId: 219,
+    category: "shirini",
+    food_name: "Baghlava",
+    description: "Layers of pastry, pistachio and cardamom syrup.",
+    price: 7,
+    tags: ["V"],
+  },
+  {
+    imgId: 220,
+    category: "shirini",
+    food_name: "Fereni",
+    description: "Rice-flour milk pudding with rose water and cinnamon.",
+    price: 6.5,
+    tags: ["V"],
+  },
+  {
+    imgId: 221,
+    category: "nooshidani",
+    food_name: "Doogh",
+    description: "Chilled salted yoghurt drink with dried mint.",
+    price: 4,
+    tags: ["V"],
+  },
+  {
+    imgId: 222,
+    category: "nooshidani",
+    food_name: "Sharbat-e Limoo",
+    description: "Lime, mint and a little sugar over ice.",
+    price: 5,
+    tags: ["V"],
+  },
+  {
+    imgId: 223,
+    category: "nooshidani",
+    food_name: "Ab Anar",
+    description: "Fresh pomegranate juice.",
+    price: 5.5,
+    tags: ["V"],
+  },
+  {
+    imgId: 224,
+    category: "nooshidani",
+    food_name: "Chai",
+    description: "Black tea from the samovar, served with saffron rock sugar.",
+    price: 3.5,
+    tags: ["V"],
+  },
+  {
+    imgId: 225,
+    category: "nooshidani",
+    food_name: "Saffron Tea",
+    description: "Saffron threads and cardamom, steeped slowly.",
+    price: 4.5,
+    tags: ["V"],
+  },
+];
+
+const DEMO_RESTAURANTS = [
+  { restaurant: zafraan, items: zafraanItems },
+  { restaurant: reyhoon, items: reyhoonItems },
+];
+
 /**
  * Makes sure the demo restaurants exist with the fields the app relies on.
  * Safe to run on every start: it only fills in what is missing and never
@@ -280,17 +507,23 @@ export const ensureDemoRestaurants = async () => {
     },
   });
 
-  const existing = await prisma.restaurant.findUnique({
-    where: { slug: ZAFRAAN_SLUG },
-  });
-  if (existing) return false;
+  let created = false;
+  for (const demo of DEMO_RESTAURANTS) {
+    const existing = await prisma.restaurant.findUnique({
+      where: { slug: demo.restaurant.slug },
+    });
+    if (existing) continue;
 
-  const restaurant = await prisma.restaurant.create({ data: zafraan });
-  await prisma.item.createMany({
-    data: zafraanItems.map((item) => ({
-      ...item,
-      restaurantId: restaurant.id,
-    })),
-  });
-  return true;
+    const restaurant = await prisma.restaurant.create({
+      data: demo.restaurant,
+    });
+    await prisma.item.createMany({
+      data: demo.items.map((item) => ({
+        ...item,
+        restaurantId: restaurant.id,
+      })),
+    });
+    created = true;
+  }
+  return created;
 };
