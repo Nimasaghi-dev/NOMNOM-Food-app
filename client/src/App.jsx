@@ -1,5 +1,5 @@
 import React, { lazy, Suspense, useEffect, useState } from "react";
-import { Route, Routes, useLocation } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import LoadingSpinner from "./components/LoadingSpinner";
 import Nav from "./components/Nav";
@@ -19,6 +19,10 @@ const Checkout = lazy(() => import("./pages/Checkout/Checkout"));
 const OrderTracking = lazy(() => import("./pages/OrderTracking/OrderTracking"));
 const AboutUs = lazy(() => import("./pages/AboutUs"));
 const NotFound = lazy(() => import("./pages/NotFound"));
+// Zafraan is a restaurant with its own look, header and footer
+const ZafraanLayout = lazy(() => import("./pages/Zafraan/ZafraanLayout"));
+const ZafraanHome = lazy(() => import("./pages/Zafraan/ZafraanHome"));
+const ZafraanMenu = lazy(() => import("./pages/Zafraan/ZafraanMenu"));
 
 // Pages that end with the shared call-to-action + big wordmark footer
 const FOOTER_ROUTES = ["/", "/home", "/menu", "/about-us"];
@@ -50,6 +54,8 @@ const Preloader = () => {
 
 const App = () => {
   const { pathname } = useLocation();
+  // Restaurants with their own theme bring their own header and footer
+  const isThemedRestaurant = pathname.startsWith("/restaurants/zafraan");
   const showFooter =
     FOOTER_ROUTES.includes(pathname) || pathname.startsWith("/menu/");
 
@@ -57,7 +63,7 @@ const App = () => {
     <>
       <Preloader />
       <SmoothScroll />
-      <Nav />
+      {!isThemedRestaurant && <Nav />}
       <main className="App">
         <Suspense fallback={<LoadingSpinner />}>
           <Routes>
@@ -68,6 +74,14 @@ const App = () => {
             <Route path="/menu" element={<Menu />}>
               <Route path="" element={<MenuList />} />
               <Route path=":filter" element={<MenuList />} />
+            </Route>
+            <Route
+              path="/restaurants/la-bella-pizza"
+              element={<Navigate to="/menu" replace />}
+            />
+            <Route path="/restaurants/zafraan" element={<ZafraanLayout />}>
+              <Route index element={<ZafraanHome />} />
+              <Route path="menu" element={<ZafraanMenu />} />
             </Route>
             <Route path="/about-us" element={<AboutUs />} />
             <Route path="/checkout" element={<Checkout />} />

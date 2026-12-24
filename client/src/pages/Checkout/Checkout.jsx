@@ -140,6 +140,8 @@ const Checkout = () => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         items: orderItems,
+        // A cart only ever holds dishes of one restaurant
+        restaurant_id: cartItems[0]?.restaurantId,
         total_amount: totalAmount,
         address,
         // Send the human-readable label so it's readable in the DB

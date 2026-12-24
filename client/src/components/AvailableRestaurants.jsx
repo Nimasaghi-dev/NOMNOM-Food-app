@@ -5,6 +5,17 @@ import LoadingSpinner from "./LoadingSpinner";
 import { gsap, ScrollTrigger, useGsap } from "../animation/motion";
 import restaurantPhoto from "../img/brand/restaurant.webp";
 import soonPhoto from "../img/brand/table.webp";
+import zafraanPhoto from "../img/zafraan/card.webp";
+
+// The pizzeria keeps the original NOMNOM menu page; every other restaurant
+// has its own pages under /restaurants/<slug>.
+const PIZZA_SLUG = "la-bella-pizza";
+const PHOTOS = { zafraan: zafraanPhoto };
+
+const restaurantPath = (restaurant) =>
+  !restaurant.slug || restaurant.slug === PIZZA_SLUG
+    ? "/menu"
+    : `/restaurants/${restaurant.slug}`;
 
 function AvailableRestaurants() {
   const [restaurants, setRestaurants] = useState([]);
@@ -59,13 +70,19 @@ function AvailableRestaurants() {
         {restaurants.map((restaurant) => (
           <li key={restaurant._id} className="restaurant-card">
             <div className="restaurant-card-photo">
-              <img src={restaurantPhoto} alt={restaurant.name} />
+              <img
+                src={PHOTOS[restaurant.slug] || restaurantPhoto}
+                alt={restaurant.name}
+              />
               <span className="sticker restaurant-card-tag">
                 {restaurant.cuisine} cuisine
               </span>
             </div>
             <div className="restaurant-card-body">
               <h3 className="restaurant-card-title">{restaurant.name}</h3>
+              {restaurant.tagline && (
+                <p className="restaurant-card-tagline">{restaurant.tagline}</p>
+              )}
               {/* Clicking the address opens it in Google Maps */}
               <a
                 href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(restaurant.address)}`}
@@ -81,7 +98,11 @@ function AvailableRestaurants() {
               >
                 {restaurant.phone}
               </a>
-              <BlobLink to="/menu">Check the menu</BlobLink>
+              <BlobLink to={restaurantPath(restaurant)}>
+                {restaurantPath(restaurant) === "/menu"
+                  ? "Check the menu"
+                  : "Visit restaurant"}
+              </BlobLink>
             </div>
           </li>
         ))}

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import Item from "./Item";
-import { useCart } from "../context/CartContext";
+import useAddToCart from "../hooks/useAddToCart";
 import useFetch from "../hooks/useFetch";
 import { Outlet, useParams, useSearchParams } from "react-router-dom";
 import LoadingSpinner from "./LoadingSpinner";
@@ -111,10 +111,11 @@ const MenuList = () => {
     [showList, items],
   );
 
-  const { addToCart } = useCart();
+  const addToCart = useAddToCart();
 
   const handleAddToCart = (item, event) => {
-    addToCart(item);
+    // False when the guest kept the cart they had from another restaurant
+    if (!addToCart(item)) return;
     flyToCart(event.currentTarget.closest(".dish"));
     toast.success(`${item.food_name} added to cart!`, {
       autoClose: 1800,
