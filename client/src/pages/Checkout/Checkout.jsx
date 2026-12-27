@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-import { useCart } from "../../context/CartContext";
+import { groupCartItems, useCart } from "../../context/CartContext";
 import { useAuth } from "../../context/AuthContext";
 import useFetch from "../../hooks/useFetch";
 import BackBtn from "../../components/BackBtn";
 import { HOME_PATH } from "../../util/routes";
+import { IS_DEMO } from "../../demo/isDemo";
 import "../../styles/checkout.css";
 
 // ── helpers ──────────────────────────────────────────────────────────────────
@@ -49,7 +50,8 @@ const Checkout = () => {
 
   // Ordering needs an account: send visitors to log in, then bring them back
   useEffect(() => {
-    if (isChecking || user) return;
+    // The static demo has no accounts: anyone can try the checkout
+    if (IS_DEMO || isChecking || user) return;
     toast.info("Please log in to place your order.", {
       toastId: "login-required",
     });
@@ -73,7 +75,11 @@ const Checkout = () => {
   const onOrderSuccess = () => {
     localStorage.setItem("deliveryAddress", address);
     clearCart();
-    toast.success("Order placed! Get ready for your food.");
+    toast.success(
+      IS_DEMO
+        ? "Demo order placed. Nothing was sent or charged."
+        : "Order placed! Get ready for your food.",
+    );
     navigate("/order-tracking");
   };
 
@@ -158,6 +164,14 @@ const Checkout = () => {
         <h1 className="checkout-title">Checkout</h1>
       </div>
 
+      {IS_DEMO && (
+        <p className="demo-note" role="note">
+          <strong>Demo checkout.</strong> No order is submitted, nothing is
+          charged and nothing you type leaves this page. Please don&apos;t enter
+          real card details.
+        </p>
+      )}
+
       {cartItems.length === 0 ? (
         <div className="checkout-form">
           <section className="checkout-section">
@@ -190,13 +204,14 @@ const Checkout = () => {
           <section className="checkout-section">
             <h2 className="checkout-section-title">Order summary</h2>
             <ul className="checkout-order-summary-list">
-              {cartItems.map((item, index) => (
-                <li className="checkout-order-summary-item" key={index}>
+              {groupCartItems(cartItems).map(({ key, item, ids }) => (
+                <li className="checkout-order-summary-item" key={key}>
                   <span className="checkout-order-summary-item-name">
+                    {ids.length > 1 && `${ids.length} × `}
                     {item.food_name}
                   </span>
                   <span className="checkout-order-summary-item-price">
-                    €{item.price.toFixed(2)}
+                    €{(item.price * ids.length).toFixed(2)}
                   </span>
                 </li>
               ))}
@@ -346,7 +361,9 @@ const Checkout = () => {
             {/* PayPal placeholder */}
             {selectedMethod === "paypal" && (
               <div className="checkout-paypal-note">
-                You will be redirected to PayPal after placing your order.
+                {IS_DEMO
+                  ? "Demo only: there is no PayPal redirect and no payment."
+                  : "You will be redirected to PayPal after placing your order."}
               </div>
             )}
           </section>
@@ -356,7 +373,11 @@ const Checkout = () => {
             className="nn-btn nn-btn--solid checkout-submit-btn"
             disabled={isLoading}
           >
-            {isLoading ? "Placing order…" : "Place order"}
+            {isLoading
+              ? "Placing order…"
+              : IS_DEMO
+                ? "Place demo order"
+                : "Place order"}
           </button>
         </form>
       )}

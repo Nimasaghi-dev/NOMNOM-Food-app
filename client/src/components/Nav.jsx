@@ -6,6 +6,7 @@ import { useCart } from "../context/CartContext";
 import { HOME_PATH } from "../util/routes";
 import { scrollToId } from "../util/scrollTo";
 import { openStatus } from "../pages/NomNom/hours";
+import { IS_DEMO } from "../demo/isDemo";
 
 import TEST_ID from "./Nav.testid";
 
@@ -62,7 +63,7 @@ const Nav = () => {
         <Link to="/checkout" className="nn-pill-order">
           Your order · {cartItems.length}
         </Link>
-        {user ? <LogoutBtn /> : <Link to="/login">Log in ↗</Link>}
+        {user ? <LogoutBtn /> : !IS_DEMO && <Link to="/login">Log in ↗</Link>}
       </nav>
     </header>
   );

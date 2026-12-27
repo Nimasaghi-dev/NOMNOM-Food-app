@@ -51,6 +51,8 @@ module.exports = {
     new webpack.EnvironmentPlugin({
       // Default is '' because on our heroku servers we want to have it default to our current URL
       BASE_SERVER_URL: "",
+      // "true" builds the static portfolio demo, which needs no backend
+      DEMO_MODE: "",
     }),
   ],
   devServer: {

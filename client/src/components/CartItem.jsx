@@ -2,7 +2,8 @@ import PropTypes from "prop-types";
 import React from "react";
 import { foodImage } from "../util/foodImage";
 
-const CartItem = ({ item, onRemove }) => {
+/** One dish in the cart, with its quantity and buttons to change it. */
+const CartItem = ({ item, quantity, onAdd, onRemove }) => {
   const src = foodImage(item.imgId);
 
   return (
@@ -10,16 +11,32 @@ const CartItem = ({ item, onRemove }) => {
       {src && <img src={src} alt="" className="cart-item-img" />}
       <div className="cart-item-text-wrap">
         <h4 className="cart-item-name">{item.food_name}</h4>
-        <p className="cart-item-price">€{item.price.toFixed(2)}</p>
+        <p className="cart-item-price">€{(item.price * quantity).toFixed(2)}</p>
       </div>
-      <button
-        onClick={() => onRemove(item.id)}
-        className="cart-item-btn"
-        aria-label={`Remove ${item.food_name}`}
-        type="button"
-      >
-        &times;
-      </button>
+      <div className="cart-item-qty">
+        <button
+          onClick={onRemove}
+          className="cart-item-btn"
+          aria-label={`Remove one ${item.food_name}`}
+          type="button"
+        >
+          &minus;
+        </button>
+        <span
+          className="cart-item-qty-count"
+          aria-label={`Quantity: ${quantity}`}
+        >
+          {quantity}
+        </span>
+        <button
+          onClick={onAdd}
+          className="cart-item-btn"
+          aria-label={`Add one more ${item.food_name}`}
+          type="button"
+        >
+          +
+        </button>
+      </div>
     </li>
   );
 };
@@ -29,9 +46,10 @@ CartItem.propTypes = {
     id: PropTypes.number.isRequired,
     food_name: PropTypes.string.isRequired,
     price: PropTypes.number.isRequired,
-    quantity: PropTypes.number,
     imgId: PropTypes.number.isRequired,
   }).isRequired,
+  quantity: PropTypes.number.isRequired,
+  onAdd: PropTypes.func.isRequired,
   onRemove: PropTypes.func.isRequired,
 };
 

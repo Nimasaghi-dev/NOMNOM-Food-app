@@ -6,6 +6,7 @@ import useAddToCart from "../../hooks/useAddToCart";
 import { useCart } from "../../context/CartContext";
 import { useAuth } from "../../context/AuthContext";
 import OrderCart from "../OrderCarts/OrderCart";
+import { IS_DEMO } from "../../demo/isDemo";
 import { lockScroll } from "../../animation/motion";
 import { HOME_PATH } from "../../util/routes";
 import {
@@ -109,7 +110,7 @@ const ReyhoonLayout = () => {
                 {String(user).charAt(0)}
               </span>
             ) : (
-              <Link to="/login">Log in</Link>
+              !IS_DEMO && <Link to="/login">Log in</Link>
             )}
           </div>
         </div>
@@ -194,7 +195,7 @@ const ReyhoonLayout = () => {
             <nav className="rh-footer-links" aria-label="Footer">
               <Link to={REYHOON_MENU_PATH}>The menu</Link>
               <Link to={HOME_PATH}>All restaurants</Link>
-              {!user && <Link to="/login">Log in</Link>}
+              {!user && !IS_DEMO && <Link to="/login">Log in</Link>}
             </nav>
 
             <p className="rh-footer-legal">

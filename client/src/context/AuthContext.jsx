@@ -8,6 +8,7 @@ import React, {
   useEffect,
   useState,
 } from "react";
+import { IS_DEMO } from "../demo/isDemo";
 
 const API = `${process.env.BASE_SERVER_URL || ""}/api`;
 
@@ -36,6 +37,8 @@ export const AuthProvider = ({ children }) => {
 
   // Ask the server whether the token cookie is still valid
   const refreshUser = useCallback(async () => {
+    // The static demo has no accounts, so there is nobody to ask
+    if (IS_DEMO) return null;
     try {
       const res = await post("/");
       const data = await res.json();
@@ -50,6 +53,7 @@ export const AuthProvider = ({ children }) => {
 
   // Clear the cookie on the server, then forget the user locally
   const logout = useCallback(async () => {
+    if (IS_DEMO) return;
     try {
       await post("/logout");
     } finally {

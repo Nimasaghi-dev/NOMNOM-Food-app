@@ -1,13 +1,13 @@
 import React from "react";
 import CartItem from "../../components/CartItem";
-import { useCart } from "../../context/CartContext";
+import { groupCartItems, useCart } from "../../context/CartContext";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 
 import PropTypes from "prop-types";
 
 const OrderCart = ({ isCartOpen, toggleCart }) => {
-  const { cartItems, removeFromCart } = useCart();
+  const { cartItems, addToCart, removeFromCart } = useCart();
   const navigate = useNavigate();
 
   const cartText = (items) => {
@@ -54,11 +54,13 @@ const OrderCart = ({ isCartOpen, toggleCart }) => {
         <p className="order-text">{cartText(cartItems.length)}</p>
       </div>
       <ul className="order-cart-list">
-        {cartItems.map((item, index) => (
+        {groupCartItems(cartItems).map(({ key, item, ids }) => (
           <CartItem
-            key={item.id || `cart-item-${index}`}
+            key={key}
             item={item}
-            onRemove={removeFromCart}
+            quantity={ids.length}
+            onAdd={() => addToCart(item)}
+            onRemove={() => removeFromCart(ids[ids.length - 1])}
           />
         ))}
       </ul>

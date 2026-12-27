@@ -540,3 +540,14 @@ button:hover > .roll > span + span {
 html {
   overflow-x: clip;
 }
+
+/* Notice shown in the static demo on pages that would need the backend */
+.demo-note {
+  max-width: 720px;
+  margin: 0 auto 24px;
+  padding: 14px 18px;
+  border: 2px dashed currentColor;
+  border-radius: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+}

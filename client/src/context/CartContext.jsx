@@ -6,6 +6,21 @@ const CartContext = createContext();
 
 export const useCart = () => useContext(CartContext);
 
+/**
+ * The cart holds one entry per portion. This groups the entries of the same
+ * dish, in the order they were first added: [{ key, item, ids }], where
+ * ids.length is the quantity.
+ */
+export const groupCartItems = (cartItems) => {
+  const groups = new Map();
+  cartItems.forEach((item) => {
+    const key = item._id || item.food_name;
+    if (!groups.has(key)) groups.set(key, { key, item, ids: [] });
+    groups.get(key).ids.push(item.id);
+  });
+  return [...groups.values()];
+};
+
 export const CartProvider = ({ children }) => {
   const [cartItems, setCartItems] = useState(() => {
     // Load cart from local storage on initialization
@@ -16,7 +31,12 @@ export const CartProvider = ({ children }) => {
   // Add an item to the cart
   const addToCart = (item) => {
     setCartItems((prevItems) => {
-      const updatedCart = [...prevItems, { ...item, id: Date.now() }]; // Ensure a unique id
+      // Ensure a unique id, also for portions added within the same millisecond
+      const id = Math.max(
+        Date.now(),
+        ...prevItems.map((entry) => entry.id + 1),
+      );
+      const updatedCart = [...prevItems, { ...item, id }];
       localStorage.setItem("cartItems", JSON.stringify(updatedCart)); // Update local storage
       return updatedCart;
     });

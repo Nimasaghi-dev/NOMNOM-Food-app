@@ -5,6 +5,7 @@ import LoadingSpinner from "./components/LoadingSpinner";
 import SmoothScroll from "./animation/SmoothScroll";
 import { canAnimate } from "./animation/motion";
 import { HOME_PATH, LA_BELLA_MENU_PATH, LA_BELLA_PATH } from "./util/routes";
+import { IS_DEMO } from "./demo/isDemo";
 
 // Route-based code-splitting: each page is loaded on demand, keeping the
 // initial bundle small.
@@ -79,8 +80,19 @@ const App = () => {
             <Route element={<NomNomLayout />}>
               <Route path={HOME_PATH} element={<Home />} />
               <Route path="/about-us" element={<AboutUs />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/signup" element={<Signup />} />
+              {/* The static demo has no accounts: old links lead home */}
+              <Route
+                path="/login"
+                element={
+                  IS_DEMO ? <Navigate to={HOME_PATH} replace /> : <Login />
+                }
+              />
+              <Route
+                path="/signup"
+                element={
+                  IS_DEMO ? <Navigate to={HOME_PATH} replace /> : <Signup />
+                }
+              />
               <Route path="/checkout" element={<Checkout />} />
               <Route path="/order-tracking" element={<OrderTracking />} />
               <Route path="*" element={<NotFound />} />

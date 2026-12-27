@@ -7,6 +7,7 @@ import useAddToCart from "../../hooks/useAddToCart";
 import { useCart } from "../../context/CartContext";
 import { useAuth } from "../../context/AuthContext";
 import OrderCart from "../OrderCarts/OrderCart";
+import { IS_DEMO } from "../../demo/isDemo";
 import { canAnimate, gsap, lockScroll } from "../../animation/motion";
 import { ZAFRAAN_PATH, ZAFRAAN_SLUG } from "./content";
 import "../../styles/menu.css";
@@ -193,7 +194,7 @@ const ZafraanLayout = () => {
             <p className="zf-eyebrow">Explore</p>
             <Link to={`${ZAFRAAN_PATH}/menu`}>The menu</Link>
             <Link to="/">All restaurants</Link>
-            {!user && <Link to="/login">Log in</Link>}
+            {!user && !IS_DEMO && <Link to="/login">Log in</Link>}
           </div>
         </div>
         <p className="zf-footer-bottom">

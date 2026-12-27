@@ -435,6 +435,29 @@
   transform: rotate(90deg);
 }
 
+/* Quantity of a dish in the cart: minus, count, plus */
+.cart-item-qty {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Let a long dish name wrap instead of pushing the buttons off the drawer */
+.cart-item-text-wrap {
+  min-width: 0;
+}
+
+.cart-item-qty-count {
+  min-width: 1.6em;
+  font-weight: 700;
+  text-align: center;
+}
+
+.cart-item-qty .cart-item-btn:hover {
+  transform: scale(1.12);
+}
+
 .order-cart-footer {
   display: flex;
   align-items: center;

@@ -5,6 +5,9 @@
 
 [build.environment]
   NODE_VERSION = "22"
+  # The public site is a static portfolio demo: it runs on bundled sample
+  # data and needs no backend. See "Live demo" in README.md.
+  DEMO_MODE = "true"
 
 # SPA routing: send all paths to index.html so React Router can handle them.
 [[redirects]]

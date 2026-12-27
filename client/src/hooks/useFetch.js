@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { IS_DEMO } from "../demo/isDemo";
+import { demoRequest } from "../demo/demoApi";
 
 /**
  * Our useFetch hook should be used for all communication with the server.
@@ -58,17 +60,23 @@ const useFetch = (route, onReceived) => {
 
       // TODO: uncomment the following line to enable cancellation
       // const res = await fetch(url, { ...baseOptions, ...options, signal });
-      const res = await fetch(url, { ...baseOptions, ...options });
+      let jsonResult;
+      if (IS_DEMO) {
+        // The static demo answers from bundled sample data, without a request
+        jsonResult = await demoRequest(route, options);
+      } else {
+        const res = await fetch(url, { ...baseOptions, ...options });
 
-      if (!res.ok) {
-        setError(
-          `Fetch for ${url} returned an invalid status (${
-            res.status
-          }). Received: ${JSON.stringify(res)}`,
-        );
+        if (!res.ok) {
+          setError(
+            `Fetch for ${url} returned an invalid status (${
+              res.status
+            }). Received: ${JSON.stringify(res)}`,
+          );
+        }
+
+        jsonResult = await res.json();
       }
-
-      const jsonResult = await res.json();
 
       if (jsonResult.success === true) {
         onReceived(jsonResult);

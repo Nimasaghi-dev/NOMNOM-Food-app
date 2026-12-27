@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import "../../styles/OrderTracking.css";
 import { useNavigate } from "react-router-dom";
 import { clearLS } from "../../util/clearLS";
+import { IS_DEMO } from "../../demo/isDemo";
 
 // Generate a random delivery time between 20 and 45 minutes
 const randomDeliveryMinutes = () => Math.floor(Math.random() * 26) + 20;
@@ -42,6 +43,13 @@ const OrderTracking = () => {
   return (
     <div className="order-tracking">
       <h1 className="order-tracking-title">Order tracking</h1>
+
+      {IS_DEMO && (
+        <p className="demo-note" role="note">
+          <strong>Demo tracking.</strong> This is a simulated order: no
+          restaurant received it and nothing is being delivered.
+        </p>
+      )}
 
       <div className="order-tracking-wrap">
         {/* Status pill */}

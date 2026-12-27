@@ -30,6 +30,19 @@ A full-stack food ordering web application built with the MERN stack. Users can 
 
 ## Demo
 
+### Live demo
+
+**https://nomnom-food.netlify.app** is a static demo of the frontend, made for browsing the design.
+
+- It shows the restaurant list, each restaurant's own pages and menu, and a working cart with quantities and totals.
+- The restaurants and dishes are the app's sample data, bundled into the frontend (`client/src/demo/`). The demo makes no API requests.
+- There are no accounts. Checkout and order tracking are labelled as a demo: no order is submitted and nothing is charged.
+- It is built with `DEMO_MODE=true`, which `netlify.toml` sets for the Netlify build.
+
+The full-stack app (Express API, PostgreSQL via Prisma, signup and login, saved orders) runs locally: see [Getting Started](#getting-started) and [DEPLOYMENT.md](DEPLOYMENT.md). Without `DEMO_MODE`, the frontend talks to that API as before.
+
+### Screenshots
+
 ![Menu Page](client/src/img/screenshots/NomNom-menu.png)
 
 ![App Screenshot](client/src/img/screenshots/Screenshot%20(333).png)

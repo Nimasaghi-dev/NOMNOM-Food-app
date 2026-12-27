@@ -5,6 +5,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useCart } from "../../context/CartContext";
 import { foodImage } from "../../util/foodImage";
 import { HOME_PATH } from "../../util/routes";
+import { IS_DEMO } from "../../demo/isDemo";
 import "../../styles/nomnom.css";
 
 // Pages where the dock would sit on top of a form
@@ -76,7 +77,8 @@ const NomNomLayout = () => {
             Restaurants
           </Link>
           <Link to="/about-us">About us</Link>
-          {!user && <Link to="/login">Log in</Link>}
+          {!user && !IS_DEMO && <Link to="/login">Log in</Link>}
+          {IS_DEMO && <span>Portfolio demo: sample data, no real orders</span>}
           <a href="mailto:hello@nomnom.example">hello@nomnom.example</a>
           <span>
             &copy; {new Date().getFullYear()} NomNom — All rights reserved
