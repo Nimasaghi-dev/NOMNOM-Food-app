@@ -29,3 +29,5 @@ CLAUDE.local.md
 # Local tool artifacts (Playwright MCP, ad-hoc screenshots)
 .playwright-mcp/
 nomnom-home.png
+# Netlify CLI local state
+.netlify

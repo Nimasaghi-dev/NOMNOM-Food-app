@@ -1,0 +1,40 @@
+# Render Blueprint for the NOMNOM backend (Express API + PostgreSQL).
+# The frontend stays on Netlify. Secrets are generated and kept by Render.
+databases:
+  - name: nomnom-db
+    databaseName: nomnom
+    user: nomnom
+    plan: free
+    region: frankfurt
+    postgresMajorVersion: "16"
+
+services:
+  - type: web
+    name: nomnom-food-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: server
+    # Dev dependencies are needed at build time: the Prisma CLI generates the
+    # client on install and applies migrations when the server starts.
+    buildCommand: npm ci --include=dev
+    # Runs `prisma migrate deploy` and then starts the server.
+    startCommand: npm start
+    healthCheckPath: /api/restaurants
+    # Deploys are started by hand in the Render dashboard, not by every push.
+    autoDeployTrigger: "off"
+    envVars:
+      - key: NODE_VERSION
+        value: 22.24.0
+      - key: NODE_ENV
+        value: production
+      - key: CLIENT_URL
+        value: https://nomnom-food.netlify.app
+      - key: DATABASE_URL
+        fromDatabase:
+          name: nomnom-db
+          property: connectionString
+      - key: TOKEN_KEY
+        generateValue: true
+      - key: SESSION_SECRET
+        generateValue: true
