@@ -443,9 +443,9 @@
   gap: 6px;
 }
 
-/* Let a long dish name wrap instead of pushing the buttons off the drawer */
-.cart-item-text-wrap {
-  min-width: 0;
+/* Keep a row inside the drawer: a long dish name shrinks, the buttons stay */
+.order-cart-list {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .cart-item-qty-count {
