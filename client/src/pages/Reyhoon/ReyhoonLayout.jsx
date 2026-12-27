@@ -204,7 +204,7 @@ const ReyhoonLayout = () => {
           </div>
         </div>
         <span className="rh-footer-seal" aria-hidden="true">
-          r
+          reyhoon
         </span>
       </footer>
 
