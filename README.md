@@ -43,19 +43,49 @@ The full-stack app (Express API, PostgreSQL via Prisma, signup and login, saved 
 
 ### Screenshots
 
-![Menu Page](client/src/img/screenshots/NomNom-menu.png)
+Taken from the [live demo](https://nomnom-food.netlify.app). Each restaurant has its own design, type and colours.
 
-![App Screenshot](client/src/img/screenshots/Screenshot%20(333).png)
+![NOMNOM home page](docs/screenshots/desktop-home.jpg)
 
-![App Screenshot 2](client/src/img/screenshots/Screenshot%202026-04-08%20224805.png)
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/desktop-home-restaurants.jpg" alt="Restaurant picker on the home page"><br><sub>Home: pick a kitchen, filter by cuisine</sub></td>
+<td width="50%"><img src="docs/screenshots/desktop-labella.jpg" alt="La Bella Pizza landing page"><br><sub>La Bella Pizza: landing page</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/desktop-labella-menu.jpg" alt="La Bella Pizza menu with category filters"><br><sub>La Bella Pizza: menu with category filters</sub></td>
+<td width="50%"><img src="docs/screenshots/desktop-zafraan.jpg" alt="Zafraan landing page"><br><sub>Zafraan: landing page</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/desktop-zafraan-plates.jpg" alt="Zafraan signature dishes"><br><sub>Zafraan: signature dishes</sub></td>
+<td width="50%"><img src="docs/screenshots/desktop-zafraan-menu.jpg" alt="Zafraan menu"><br><sub>Zafraan: menu with dietary tags</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/desktop-reyhoon.jpg" alt="Reyhoon landing page"><br><sub>Reyhoon: landing page</sub></td>
+<td width="50%"><img src="docs/screenshots/desktop-reyhoon-menu.jpg" alt="Reyhoon menu"><br><sub>Reyhoon: menu by course</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/desktop-cart.jpg" alt="Cart drawer with quantities and total"><br><sub>Cart: quantities and running total</sub></td>
+<td width="50%"><img src="docs/screenshots/desktop-checkout.jpg" alt="Checkout page"><br><sub>Checkout: address and order summary (demo)</sub></td>
+</tr>
+</table>
 
-![App Screenshot 3](client/src/img/screenshots/Screenshot%202026-04-09%20222049.png)
+![Order tracking page](docs/screenshots/desktop-tracking.jpg)
+
+#### On a phone
+
+<p>
+<img src="docs/screenshots/mobile-home.jpg" alt="Home page on a phone" width="24%">
+<img src="docs/screenshots/mobile-labella.jpg" alt="La Bella Pizza on a phone" width="24%">
+<img src="docs/screenshots/mobile-zafraan.jpg" alt="Zafraan on a phone" width="24%">
+<img src="docs/screenshots/mobile-cart.jpg" alt="Cart on a phone" width="24%">
+</p>
 
 | Page | Description |
 | --- | --- |
-| Home | Lists available restaurants with address and Google Maps link |
-| Menu | Browse 35 items across Starters, Pizzas, Desserts and Drinks with category filters |
-| Cart | Slide-out sidebar with item list, totals, and checkout button |
+| Home | Lists the restaurants, with a cuisine filter |
+| Restaurant pages | La Bella Pizza, Zafraan and Reyhoon each have their own landing page and menu (89 dishes in total) |
+| Cart | Slide-out drawer with quantities, totals, and checkout button |
 | Checkout | Delivery address + payment method selector (Cash, Credit Card, PayPal) with live card preview |
 | Order Tracking | Animated countdown (random 20–45 min), progress bar, live Google Maps embed |
 
