@@ -666,13 +666,16 @@ html.zf-theme body {
   align-items: center;
   gap: clamp(28px, 5vw, 80px);
   width: max-content;
+  /* Centred when every plate fits on screen; otherwise starts at the left */
+  margin-inline: auto;
   padding-inline: var(--zf-pad);
   will-change: transform;
 }
 
 .zf-plate {
   flex: none;
-  width: clamp(240px, 30vw, 460px);
+  /* Capped by height too, so a plate and its name fit on a short screen */
+  width: clamp(240px, min(30vw, 50vh), 460px);
   text-align: center;
 }
 
@@ -1651,6 +1654,10 @@ html.zf-theme body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* No scroll animation here, so the row of plates is swiped by hand */
+  .zf-plates {
+    overflow-x: auto;
+  }
   .zf-stars,
   .zf-stars::after,
   .zf-ribbon-track,

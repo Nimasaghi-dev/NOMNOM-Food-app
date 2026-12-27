@@ -92,18 +92,36 @@ const ZafraanHome = () => {
       },
     });
 
-    // The row of plates drifts sideways and each plate turns as you scroll
+    // The row of plates drifts to the left as the page scrolls past. It waits
+    // on the first plate until the whole row is on screen, and reaches the
+    // last plate before the row slides under the header.
+    const platesSection = root.current.querySelector(".zf-plates");
+    const platesTrack = platesSection.querySelector(".zf-plates-track");
+
+    // How far the row must travel for its last plate to come fully into view
+    const platesTravel = () =>
+      Math.max(0, platesTrack.scrollWidth - platesSection.clientWidth);
+    const headerHeight = () => {
+      const header = document.querySelector(".zf-header");
+      return header ? header.offsetHeight : 0;
+    };
+    // True when the row fits between the header and the bottom of the screen
+    // with some scrolling to spare; otherwise it drifts for its whole pass.
+    const platesFit = () =>
+      window.innerHeight - headerHeight() - platesTrack.offsetHeight > 80;
+
     gsap.fromTo(
-      ".zf-plates-track",
-      { xPercent: 6 },
+      platesTrack,
+      { x: 0 },
       {
-        xPercent: -30,
+        x: () => -platesTravel(),
         ease: "none",
         scrollTrigger: {
-          trigger: ".zf-plates",
-          start: "top bottom",
-          end: "bottom top",
+          trigger: platesTrack,
+          start: () => (platesFit() ? "bottom bottom" : "top bottom"),
+          end: () => (platesFit() ? `top ${headerHeight()}px` : "bottom top"),
           scrub: 0.8,
+          invalidateOnRefresh: true,
         },
       },
     );
