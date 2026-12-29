@@ -275,7 +275,7 @@ const ZafraanHome = () => {
               Good food is a matter of time: the time you give it, and the time
               you spend around it.
             </p>
-            <cite>— The Zafraan kitchen</cite>
+            <cite>The Zafraan kitchen</cite>
           </blockquote>
         </div>
       </section>

@@ -136,7 +136,7 @@ const LaBellaLayout = () => {
         wordmark="LA BELLA"
         links={FOOTER_LINKS}
         tagline="Blistered crusts · Stretchy cheese · 123 Main Street, Amsterdam"
-        note="La Bella Pizza — delivered by NomNom"
+        note="La Bella Pizza, delivered by NomNom"
       />
     </>
   );

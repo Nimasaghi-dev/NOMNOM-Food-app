@@ -332,7 +332,7 @@ const StartPage = () => {
           at your door while the cheese still stretches.
         </p>
         <p className="hero-copy hero-copy--right">
-          Slow-proofed dough, San Marzano tomatoes and fresh basil — crafted to
+          Slow-proofed dough, San Marzano tomatoes and fresh basil, crafted to
           satisfy your cravings, slice after slice.
         </p>
       </section>
@@ -345,8 +345,8 @@ const StartPage = () => {
         <SplitHeading text={"Hot cheesy\nfully loaded"} className="display" />
         <p className="intro-text" data-rise="">
           La Bella brings the neighbourhood pizzeria to your couch. Honest
-          ingredients, a blazing oven and zero shortcuts — fully loaded, hot,
-          and crafted fresh.
+          ingredients, a blazing oven and zero shortcuts. Fully loaded, hot, and
+          crafted fresh.
         </p>
         <div data-rise="0.1">
           <BlobLink to={LA_BELLA_MENU_PATH}>Order now</BlobLink>

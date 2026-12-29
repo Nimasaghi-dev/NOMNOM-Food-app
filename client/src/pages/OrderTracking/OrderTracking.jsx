@@ -80,7 +80,7 @@ const OrderTracking = () => {
           <li className={progressPercent > 66 ? "" : "is-now"}>On the way</li>
         </ol>
 
-        {/* Google Maps embed — only shown when an address is available */}
+        {/* Google Maps embed, only shown when an address is available */}
         {mapSrc && (
           <div className="order-tracking-map-wrap">
             <h3 className="order-tracking-map-title">Delivering to:</h3>
