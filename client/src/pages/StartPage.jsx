@@ -30,6 +30,51 @@ import spot5 from "../img/brand/spot-5.webp";
 const ROUTE_PATH =
   "M 640 -40 C 900 50 1340 230 1290 470 C 1245 690 700 640 420 690 C 120 745 -50 900 80 1090 C 200 1270 900 1150 1180 1250 C 1450 1345 1420 1570 1150 1650 C 880 1730 300 1650 160 1830 C 60 1960 300 2090 760 2070";
 
+/**
+ * How much the pizza's distance along the path counts next to its height
+ * when placing it for a scroll position. 0 pins it exactly to the scroll
+ * line, but then it shoots across the nearly flat stretches of the route;
+ * a little slack lets it drift up to about a sixth of the screen from that
+ * line and cross those stretches at a readable speed.
+ */
+const ROUTE_SLACK = 0.35;
+const ROUTE_SAMPLES = 600;
+
+/**
+ * Builds an ease that maps "how far down the drawing the scroll line is"
+ * (0–1 of `viewHeight`) to "how far along `path` the pizza is" (0–1).
+ */
+const makeRouteEase = (path, viewHeight) => {
+  const total = path.getTotalLength();
+  const first = path.getPointAtLength(0).y;
+  // Height reached so far (never going back up) plus a share of the distance
+  // travelled: a measure that always grows along the path.
+  const measure = [];
+  let deepest = first;
+  for (let i = 0; i <= ROUTE_SAMPLES; i += 1) {
+    const length = (total * i) / ROUTE_SAMPLES;
+    deepest = Math.max(deepest, path.getPointAtLength(length).y);
+    measure.push(deepest - first + ROUTE_SLACK * length);
+  }
+  const drop = deepest - first;
+  const last = measure[ROUTE_SAMPLES];
+
+  return (progress) => {
+    const depth = (progress * viewHeight - first) / drop;
+    const target = Math.min(Math.max(depth, 0), 1) * last;
+    let low = 0;
+    let high = ROUTE_SAMPLES;
+    while (high - low > 1) {
+      const mid = (low + high) >> 1;
+      if (measure[mid] <= target) low = mid;
+      else high = mid;
+    }
+    const span = measure[high] - measure[low];
+    const within = span > 0 ? (target - measure[low]) / span : 0;
+    return (low + within) / ROUTE_SAMPLES;
+  };
+};
+
 const SPOTS = [
   { name: "Jordaan", img: spot1, alt: "Woman biting into a pepperoni slice" },
   { name: "De Pijp", img: spot5, alt: "Lifting a slice from a fresh pizza" },
@@ -190,27 +235,36 @@ const StartPage = () => {
     /* ── Delivery route: pizza rolls along the dashed path ──────────── */
     const mm = gsap.matchMedia();
     mm.add("(min-width: 801px)", () => {
+      // The scroll range is "the middle of the screen travels from the top
+      // of the drawing to its bottom", so scroll progress is a height in the
+      // drawing. `routeEase` turns that height into a distance along the
+      // path, which keeps the pizza level with the middle of the screen
+      // instead of racing ahead on the long sideways sweeps.
+      const routeEase = makeRouteEase(
+        el.querySelector(".route-line"),
+        el.querySelector(".route-svg").viewBox.baseVal.height,
+      );
       const routeScrub = {
-        trigger: ".route-map",
-        start: "top 75%",
-        end: "bottom 60%",
-        scrub: 1,
+        trigger: ".route-svg",
+        start: "top 50%",
+        end: "bottom 50%",
+        scrub: 0.4,
       };
       gsap.to(".route-roller", {
         motionPath: { path: ".route-line", alignOrigin: [0.5, 0.5] },
-        ease: "none",
+        ease: routeEase,
         scrollTrigger: routeScrub,
       });
       gsap.to(".route-roller image", {
         rotate: 1500,
         svgOrigin: "0 0",
-        ease: "none",
+        ease: routeEase,
         scrollTrigger: routeScrub,
       });
       gsap.fromTo(
         ".route-reveal",
         { strokeDashoffset: 1 },
-        { strokeDashoffset: 0, ease: "none", scrollTrigger: routeScrub },
+        { strokeDashoffset: 0, ease: routeEase, scrollTrigger: routeScrub },
       );
     });
 
