@@ -14,7 +14,7 @@ import samovar from "../../img/reyhoon/samovar.webp";
 const STORY = [
   {
     title: "named after a herb",
-    text: "Reyhoon is how Tehran says reyhan: the purple basil that arrives with every Persian meal, on a plate of fresh herbs, radish and feta. It is the first thing on the table and the last thing left on it, and it is how we think about cooking — fresh, generous and never fussy.",
+    text: "Reyhoon is how Tehran says reyhan: the purple basil that arrives with every Persian meal, on a plate of fresh herbs, radish and feta. It is the first thing on the table and the last thing left on it, and it is how we think about cooking: fresh, generous and never fussy.",
     img: table,
     alt: "A Persian table with saffron rice, herbs and small plates",
   },
@@ -26,7 +26,7 @@ const STORY = [
   },
   {
     title: "and always, tea",
-    text: "No Persian meal ends without chai. Ours is brewed dark in the samovar and poured into small glasses, with saffron rock sugar on the side. Stay as long as you like — or let us send the whole sofreh to your door.",
+    text: "No Persian meal ends without chai. Ours is brewed dark in the samovar and poured into small glasses, with saffron rock sugar on the side. Stay as long as you like, or let us send the whole sofreh to your door.",
     img: samovar,
     alt: "A brass samovar with a teapot and small tea glasses",
   },
@@ -185,7 +185,7 @@ const ReyhoonHome = () => {
 
       <section className="rh-outro">
         <p className="rh-italic" data-rise="">
-          Nooshe jan — may it nourish your soul. Dinner from Reyhoon is a few
+          Nooshe jan: may it nourish your soul. Dinner from Reyhoon is a few
           taps away.
         </p>
         <div data-rise="0.1">

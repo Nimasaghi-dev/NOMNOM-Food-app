@@ -252,7 +252,7 @@ const Checkout = () => {
               ))}
             </div>
 
-            {/* Credit card details — only visible when "card" is selected */}
+            {/* Credit card details, only visible when "card" is selected */}
             {selectedMethod === "card" && (
               <div className="checkout-card-details">
                 {/* Live card preview */}

@@ -20,7 +20,7 @@ const connectDB = async () => {
     const { isMenuDataEmpty, seedDatabase } = await import("./seedDB.js");
     if (await isMenuDataEmpty()) {
       await seedDatabase();
-      logInfo("Database was empty — seeded demo restaurant and menu items");
+      logInfo("Database was empty, seeded demo restaurant and menu items");
     }
   }
 

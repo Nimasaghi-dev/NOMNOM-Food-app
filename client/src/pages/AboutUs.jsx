@@ -43,7 +43,7 @@ const AboutUs = () => {
         </h1>
         <p className="nn-italic" data-rise="0.1">
           Simple things done right. We don&apos;t have a long list of promises.
-          We have a short one — and we&apos;re obsessive about every single item
+          We have a short one, and we&apos;re obsessive about every single item
           on it.
         </p>
       </section>

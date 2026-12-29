@@ -81,7 +81,7 @@ const NomNomLayout = () => {
           {IS_DEMO && <span>Portfolio demo: sample data, no real orders</span>}
           <a href="mailto:hello@nomnom.example">hello@nomnom.example</a>
           <span>
-            &copy; {new Date().getFullYear()} NomNom — All rights reserved
+            &copy; {new Date().getFullYear()} NomNom. All rights reserved
           </span>
         </div>
       </footer>
