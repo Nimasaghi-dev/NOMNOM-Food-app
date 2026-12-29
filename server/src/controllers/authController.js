@@ -1,18 +1,47 @@
 import bcrypt from "bcrypt";
 import prisma from "../db/prisma.js";
-import createSecretToken from "../util/SecretToken.js";
-import { logError } from "../util/logging.js";
+import { isProduction } from "../config.js";
+import asyncHandler from "../util/asyncHandler.js";
+import HttpError from "../util/HttpError.js";
+import { SESSION_LIFETIME_MS } from "../util/SecretToken.js";
+import { endSession, startSession } from "../util/session.js";
+import { email, newPassword, object, text } from "../util/validation.js";
 
-// Cookie options for the auth token. In production the frontend (e.g. Netlify)
-// and backend live on different domains, so the cookie must be SameSite=None
-// and Secure or the browser will silently drop it. Locally we use Lax.
-const isProd = process.env.NODE_ENV === "production";
-const tokenCookieOptions = {
-  httpOnly: false,
-  sameSite: isProd ? "none" : "lax",
-  secure: isProd,
-  maxAge: 3 * 24 * 60 * 60 * 1000,
+// Cookie options for the auth token. Scripts can never read it (httpOnly).
+// In production the frontend (e.g. Netlify) and backend live on different
+// domains, so the cookie must be SameSite=None and Secure or the browser will
+// silently drop it; csrfProtection guards against the requests that allows.
+// Locally we use Lax.
+const baseCookieOptions = () => ({
+  httpOnly: true,
+  sameSite: isProduction() ? "none" : "lax",
+  secure: isProduction(),
+  path: "/",
+});
+
+const logIn = async (req, res, userId) => {
+  res.cookie("token", await startSession(req, userId), {
+    ...baseCookieOptions(),
+    maxAge: SESSION_LIFETIME_MS,
+  });
 };
+
+const readSignup = object({
+  email,
+  username: text({ max: 50 }),
+  password: newPassword,
+});
+
+// Loose on purpose: accounts made before the signup rules must still log in
+const readLogin = object({
+  email: text({ max: 254 }),
+  password: text({ max: 1024, trim: false }),
+});
+
+// Hash of a random value nobody knows. Unknown emails are compared with it, so
+// they take as long to refuse as a wrong password.
+const UNKNOWN_USER_HASH =
+  "$2b$12$/ntzm.SXHFl/OENPG7IfE.xev5Xs72x5P5xcTgMMorA9xquZ0Rf.2";
 
 // Never send the password hash back to the client.
 const publicUser = (user) => {
@@ -21,85 +50,71 @@ const publicUser = (user) => {
   return { ...rest, _id: user.id };
 };
 
-const Signup = async (req, res) => {
+const signupRefused = () =>
+  new HttpError(
+    400,
+    "We could not create an account with these details. Try another email or username, or log in.",
+  );
+
+const Signup = asyncHandler(async (req, res) => {
+  const { email: address, username, password } = readSignup(req.body, "Body");
+
+  const existingUser = await prisma.user.findFirst({
+    where: { OR: [{ email: address }, { username }] },
+    select: { id: true },
+  });
+  if (existingUser) throw signupRefused();
+
+  // Hash here since Prisma has no Mongoose-style pre-save hooks.
+  const hashedPassword = await bcrypt.hash(password, 12);
+  let user;
   try {
-    const { email, username, password } = req.body;
-
-    if (!email || !username || !password) {
-      return res
-        .status(400)
-        .json({ message: "Please provide email, username and password" });
-    }
-
-    const existingUser = await prisma.user.findFirst({
-      where: { OR: [{ email }, { username }] },
-    });
-    if (existingUser) {
-      return res.status(400).json({ message: "User already exists" });
-    }
-
-    // Hash here since Prisma has no Mongoose-style pre-save hooks.
-    const hashedPassword = await bcrypt.hash(password, 12);
-    const user = await prisma.user.create({
-      data: { email, username, password: hashedPassword },
-    });
-
-    const token = createSecretToken(user.id);
-    res.cookie("token", token, tokenCookieOptions);
-    res.status(201).json({
-      message: "User signed in successfully",
-      success: true,
-      user: publicUser(user),
+    user = await prisma.user.create({
+      data: { email: address, username, password: hashedPassword },
     });
   } catch (error) {
-    logError(error);
-    res
-      .status(500)
-      .json({ message: "Something went wrong during signup", success: false });
+    // Someone took the email or username since the check above
+    if (error.code === "P2002") throw signupRefused();
+    throw error;
   }
-};
 
-const Login = async (req, res) => {
-  try {
-    const { email, password } = req.body;
-    if (!email || !password) {
-      return res
-        .status(400)
-        .json({ message: "Please provide email and password" });
-    }
+  await logIn(req, res, user.id);
+  res.status(201).json({
+    message: "User signed in successfully",
+    success: true,
+    user: publicUser(user),
+  });
+});
 
-    const user = await prisma.user.findUnique({ where: { email } });
-    if (!user) {
-      return res.status(404).json({ message: "Incorrect password of email" });
-    }
+const Login = asyncHandler(async (req, res) => {
+  const { email: address, password } = readLogin(req.body, "Body");
 
-    const auth = await bcrypt.compare(password, user.password);
-    if (!auth) {
-      return res.status(401).json({ message: "Incorrect password of email" });
-    }
-
-    const token = createSecretToken(user.id);
-    res.cookie("token", token, tokenCookieOptions);
-    res
-      .status(201)
-      .json({ message: "User logged in successfully", success: true });
-  } catch (error) {
-    logError(error);
-    res
-      .status(500)
-      .json({ message: "Something went wrong during login", success: false });
+  const user = await prisma.user.findUnique({ where: { email: address } });
+  const isCorrect = await bcrypt.compare(
+    password,
+    user?.password ?? UNKNOWN_USER_HASH,
+  );
+  // One answer for both cases, so it does not reveal which emails have accounts
+  if (!user || !isCorrect) {
+    throw new HttpError(401, "Incorrect email or password");
   }
-};
 
-// Ends the session by telling the browser to drop the token cookie. The options
-// must match the ones used when the cookie was set, or it will not be removed.
-const Logout = (req, res) => {
-  // eslint-disable-next-line no-unused-vars
-  const { maxAge, ...clearOptions } = tokenCookieOptions;
-  res.clearCookie("token", clearOptions);
+  await logIn(req, res, user.id);
+  res
+    .status(201)
+    .json({ message: "User logged in successfully", success: true });
+});
+
+// Ends the session in the database, so its token is useless even if someone
+// copied it, and tells the browser to drop the cookie. Other devices stay logged
+// in. If the database fails the cookie stays, so the user can try again. The
+// cookie options must match the ones it was set with, or it is not removed.
+const Logout = asyncHandler(async (req, res) => {
+  await endSession(req);
+  res.clearCookie("token", baseCookieOptions());
   res
     .status(200)
     .json({ message: "User logged out successfully", success: true });
-};
+});
 
 export { Login, Logout, Signup };

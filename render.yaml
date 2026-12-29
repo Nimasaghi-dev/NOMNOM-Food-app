@@ -28,6 +28,10 @@ services:
         value: 22.24.0
       - key: NODE_ENV
         value: production
+      # Proxies between visitors and the server. Check this after the first
+      # deploy: too high lets visitors avoid the rate limits (see DEPLOYMENT.md).
+      - key: TRUST_PROXY_HOPS
+        value: "1"
       - key: CLIENT_URL
         value: https://nomnom-food.netlify.app
       - key: DATABASE_URL

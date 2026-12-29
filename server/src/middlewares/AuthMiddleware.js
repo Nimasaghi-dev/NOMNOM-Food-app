@@ -1,22 +1,10 @@
-import dotenv from "dotenv";
-import jwt from "jsonwebtoken";
-import prisma from "../db/prisma.js";
+import asyncHandler from "../util/asyncHandler.js";
+import { findCurrentUser } from "../util/session.js";
 
-dotenv.config();
-
-const userVerification = async (req, res) => {
-  const token = req.cookies.token;
-  if (!token) {
-    return res.json({ status: false });
-  }
-  jwt.verify(token, process.env.TOKEN_KEY, async (err, data) => {
-    if (err) {
-      return res.json({ status: false });
-    }
-    const user = await prisma.user.findUnique({ where: { id: data.id } });
-    if (user) return res.json({ status: true, user: user.username });
-    return res.json({ status: false });
-  });
-};
+// Tells the client who is logged in, if anyone
+const userVerification = asyncHandler(async (req, res) => {
+  const user = await findCurrentUser(req);
+  res.json(user ? { status: true, user: user.username } : { status: false });
+});
 
 export default userVerification;

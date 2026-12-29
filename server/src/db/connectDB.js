@@ -1,10 +1,6 @@
-import dotenv from "dotenv";
 import prisma from "./prisma.js";
+import { isProduction } from "../config.js";
 import { logInfo } from "../util/logging.js";
-
-dotenv.config();
-
-const isProd = process.env.NODE_ENV === "production";
 
 const connectDB = async () => {
   if (!process.env.DATABASE_URL) {
@@ -18,11 +14,11 @@ const connectDB = async () => {
   logInfo("PostgreSQL connected via Prisma");
 
   // In local dev, seed demo data automatically when the database is empty so
-  // the home and menu pages have something to show on first run.
-  if (!isProd) {
-    const itemCount = await prisma.item.count();
-    if (itemCount === 0) {
-      const { seedDatabase } = await import("./seedDB.js");
+  // the home and menu pages have something to show on first run. Seeding only
+  // adds data: it never runs when there is any restaurant, dish or order.
+  if (!isProduction()) {
+    const { isMenuDataEmpty, seedDatabase } = await import("./seedDB.js");
+    if (await isMenuDataEmpty()) {
       await seedDatabase();
       logInfo("Database was empty — seeded demo restaurant and menu items");
     }

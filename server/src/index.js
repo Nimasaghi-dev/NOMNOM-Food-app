@@ -1,13 +1,11 @@
-// Load our .env variables
-import dotenv from "dotenv";
+// Load our .env variables, before any other module can read them
+import "dotenv/config";
+import { fileURLToPath } from "url";
 
-dotenv.config();
-import express from "express";
-
-import app from "./app.js";
+import createApp from "./app.js";
+import { assertSecureConfig, isProduction } from "./config.js";
 import { logInfo, logError } from "./util/logging.js";
 import connectDB from "./db/connectDB.js";
-import testRouter from "./testRouter.js";
 
 // The environment should set the port
 const port = process.env.PORT;
@@ -17,38 +15,28 @@ if (port == null) {
   logError(new Error("Cannot find a PORT number, did you create a .env file?"));
 }
 
+/****** Host our client code for Heroku *****/
+/**
+ * We only want to host our client code when in production mode as we then want to use the production build that is built in the dist folder.
+ * When not in production, don't host the files, but the development version of the app can connect to the backend itself.
+ */
+const clientDir = isProduction()
+  ? fileURLToPath(new URL("../../client/dist", import.meta.url))
+  : undefined;
+
 const startServer = async () => {
   try {
+    assertSecureConfig();
+    const app = createApp({ clientDir });
     await connectDB();
     app.listen(port, () => {
       logInfo(`Server started on port ${port}`);
     });
   } catch (error) {
     logError(error);
+    process.exit(1);
   }
 };
-
-/****** Host our client code for Heroku *****/
-/**
- * We only want to host our client code when in production mode as we then want to use the production build that is built in the dist folder.
- * When not in production, don't host the files, but the development version of the app can connect to the backend itself.
- */
-if (process.env.NODE_ENV === "production") {
-  app.use(
-    express.static(new URL("../../client/dist", import.meta.url).pathname),
-  );
-  // Redirect * requests to give the client data
-  app.get("*", (req, res) =>
-    res.sendFile(
-      new URL("../../client/dist/index.html", import.meta.url).pathname,
-    ),
-  );
-}
-
-/****** For cypress we want to provide an endpoint to seed our data ******/
-if (process.env.NODE_ENV !== "production") {
-  app.use("/api/test", testRouter);
-}
 
 // Start the server
 startServer();

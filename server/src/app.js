@@ -1,42 +1,84 @@
 import cors from "cors";
-import dotenv from "dotenv";
 import express from "express";
+import path from "path";
 import cookieParser from "cookie-parser";
 
-import authRouter from "./routes/authRoute.js";
+import {
+  areTestRoutesEnabled,
+  getTrustedOrigins,
+  getTrustedProxyHops,
+} from "./config.js";
+import csrfProtection from "./middlewares/csrfProtection.js";
+import errorHandler, { notFound } from "./middlewares/errorHandler.js";
+import createRateLimiter from "./middlewares/rateLimit.js";
+import securityHeaders from "./middlewares/securityHeaders.js";
+import createAuthRouter from "./routes/authRoute.js";
 import menuRouter from "./routes/menu.js";
-import orderRouter from "./routes/orderRoutes.js";
+import createOrderRouter from "./routes/orderRoutes.js";
 import restaurantsRouter from "./routes/restaurants.js";
+import testRouter from "./testRouter.js";
 
-dotenv.config();
+/**
+ * Builds the Express app.
+ *
+ * clientDir - folder of the built client. When given, the app also serves the
+ * client, for hosts where the site and the API share one address.
+ */
+const createApp = ({ clientDir } = {}) => {
+  const app = express();
+  const trustedOrigins = getTrustedOrigins();
 
-const app = express();
+  app.disable("x-powered-by");
+  app.set("trust proxy", getTrustedProxyHops());
+  // Plain key=value parsing, so ?a[b]=c cannot turn into an object
+  app.set("query parser", "simple");
 
-// Parse cookies (needed to read the JWT token set during login)
-app.use(cookieParser());
+  app.use(securityHeaders);
 
-// Parse incoming JSON request bodies
-app.use(express.json());
+  // Allow the frontend (running on a different port in dev) to make requests to this server.
+  // credentials: true is required so the browser sends cookies (our JWT token) with every request.
+  // This comes before everything that can refuse a request, so the frontend can read the reason.
+  app.use(cors({ origin: trustedOrigins, credentials: true }));
 
-// Allow the frontend (running on a different port in dev) to make requests to this server.
-// credentials: true is required so the browser sends cookies (our JWT token) with every request.
-app.use(
-  cors({
-    origin: process.env.CLIENT_URL || "http://localhost:8080",
-    credentials: true,
-  }),
-);
+  app.use("/api", createRateLimiter({ windowMs: 60 * 1000, max: 300 }));
 
-// Auth routes: POST /api/signup, POST /api/login, POST /api/logout, POST /api/ (token verification)
-app.use("/api", authRouter);
+  // Parse cookies (needed to read the JWT token set during login)
+  app.use(cookieParser());
 
-// Menu routes: GET /api/menu, /api/menu/starters, /api/menu/pizzas, etc.
-app.use("/api/menu", menuRouter);
+  app.use(csrfProtection(trustedOrigins));
 
-// Restaurant routes: GET /api/restaurants, GET /api/restaurants/:slug/menu
-app.use("/api/restaurants", restaurantsRouter);
+  // Parse incoming JSON request bodies
+  app.use(express.json({ limit: "100kb" }));
 
-// Order routes: GET/POST /api/order, PUT/DELETE /api/order/:id
-app.use("/api/order", orderRouter);
+  // Auth routes: POST /api/signup, POST /api/login, POST /api/logout, POST /api/ (token verification)
+  app.use("/api", createAuthRouter());
 
-export default app;
+  // Menu routes: GET /api/menu, /api/menu/starters, /api/menu/pizzas, etc.
+  app.use("/api/menu", menuRouter);
+
+  // Restaurant routes: GET /api/restaurants, GET /api/restaurants/:slug/menu
+  app.use("/api/restaurants", restaurantsRouter);
+
+  // Order routes: GET/POST /api/order, PUT/DELETE /api/order/:id
+  app.use("/api/order", createOrderRouter());
+
+  // For cypress we want to provide an endpoint to seed our data
+  if (areTestRoutesEnabled()) app.use("/api/test", testRouter);
+
+  app.use("/api", notFound);
+
+  if (clientDir) {
+    app.use(express.static(clientDir));
+    // Redirect * requests to give the client data
+    app.get("*", (req, res) =>
+      res.sendFile(path.join(clientDir, "index.html")),
+    );
+  }
+
+  app.use(notFound);
+  app.use(errorHandler);
+
+  return app;
+};
+
+export default createApp;

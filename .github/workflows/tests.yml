@@ -1,0 +1,69 @@
+# Runs all tests, including the security regression tests, on every change
+name: Tests
+
+on:
+  push:
+    branches: [master, develop, main]
+  pull_request:
+    branches: [master, develop, main]
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+
+    # An empty database that only exists during this job
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: nomnom_test
+          POSTGRES_PASSWORD: nomnom_test
+          POSTGRES_DB: nomnom_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U nomnom_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://nomnom_test:nomnom_test@localhost:5432/nomnom_test
+      TEST_DATABASE_URL: postgresql://nomnom_test:nomnom_test@localhost:5432/nomnom_test
+
+    defaults:
+      run:
+        working-directory: server
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: "npm"
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npx prisma migrate deploy
+      - run: npm run test:integration
+
+  client:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: client
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: "npm"
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build

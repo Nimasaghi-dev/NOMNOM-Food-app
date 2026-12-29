@@ -20,7 +20,7 @@ The server will be run from the `index.js` file. This is separate from the `app.
 
 You probably want to set up your own personal mongodb database for your own usage so that you don't interfere with other developers and use that url most of the time.
 
-There are two lines of `MONGODB_URL` in the `.env` file. This is because one should be used for `cypress` and the other for regular development. We've added an extra failsafe in the seeding code to only do that when connected to the `cypressDatabase` so that we don't accidentally erase someone's data.
+There are two lines of `MONGODB_URL` in the `.env` file. This is because one should be used for `cypress` and the other for regular development. The endpoint that resets the database for `cypress` deletes all data. It only exists with `NODE_ENV=test`, `ENABLE_TEST_ROUTES=true` and a database that has `test` in its name, such as `nomnom_test`.
 
 ## 2. Testing
 

@@ -11,8 +11,9 @@ services:
       POSTGRES_PASSWORD: nomnom
       POSTGRES_DB: nomnom
     # Host port 5433 (5432 is already used by another container on this machine)
+    # Only reachable from this machine, because the password above is public
     ports:
-      - "5433:5432"
+      - "127.0.0.1:5433:5432"
     volumes:
       - nomnom-pgdata:/var/lib/postgresql/data
     healthcheck:

@@ -1,17 +1,36 @@
-import { pathToFileURL } from "url";
 import prisma from "./prisma.js";
 import { ensureDemoRestaurants } from "./demoRestaurants.js";
 
-// Seeds the menu data (restaurant + items + sample orders) into the database.
-// Exported so the server can auto-seed an empty DB on startup, and reused by
-// the `npm run seed` CLI below. Does NOT touch the User table.
-export const seedDatabase = async () => {
-  // Clear menu-related tables before re-seeding so we start fresh.
+/** True when there is nothing that seeding could overwrite or mix with. */
+export const isMenuDataEmpty = async () => {
+  const counts = await Promise.all([
+    prisma.restaurant.count(),
+    prisma.item.count(),
+    prisma.order.count(),
+    prisma.review.count(),
+  ]);
+  return counts.every((count) => count === 0);
+};
+
+/**
+ * Deletes every restaurant, dish, order and review. Only the seed CLI calls
+ * this, and only when it is started with --reset. Users are kept.
+ */
+export const clearMenuData = async () => {
   // Order matters because of foreign keys (orders/reviews/items -> restaurant).
   await prisma.order.deleteMany();
   await prisma.review.deleteMany();
   await prisma.item.deleteMany();
   await prisma.restaurant.deleteMany();
+};
+
+// Seeds the menu data (restaurant + items + sample orders) into the database.
+// Exported so the server can auto-seed an empty DB on startup, and reused by
+// the `npm run seed` CLI. Only ever adds data, and only to an empty database.
+export const seedDatabase = async () => {
+  if (!(await isMenuDataEmpty())) {
+    throw new Error("The database already has data, so it was not seeded");
+  }
 
   // Step 1: create the restaurant first so we can link items/orders to its id.
   const restaurant = await prisma.restaurant.create({
@@ -346,27 +365,3 @@ export const seedDatabase = async () => {
   // Step 4: add slugs and the second demo restaurant (Zafraan) with its menu.
   await ensureDemoRestaurants();
 };
-
-// CLI entry point: run with `npm run seed` (from the server folder).
-const runSeedCLI = async () => {
-  try {
-    await prisma.$connect();
-    await seedDatabase();
-    // eslint-disable-next-line no-console
-    console.log("Database seeded successfully!");
-  } catch (error) {
-    // eslint-disable-next-line no-console
-    console.error("Seed error:", error.message);
-    process.exitCode = 1;
-  } finally {
-    await prisma.$disconnect();
-  }
-};
-
-// Only run the CLI when this file is executed directly (not when imported).
-if (
-  process.argv[1] &&
-  import.meta.url === pathToFileURL(process.argv[1]).href
-) {
-  runSeedCLI();
-}

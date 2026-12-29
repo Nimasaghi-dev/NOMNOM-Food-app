@@ -51,14 +51,13 @@ export const AuthProvider = ({ children }) => {
     }
   }, []);
 
-  // Clear the cookie on the server, then forget the user locally
+  // End the session on the server, then forget the user locally. Throws when
+  // the server could not do it, because the user is then still logged in.
   const logout = useCallback(async () => {
     if (IS_DEMO) return;
-    try {
-      await post("/logout");
-    } finally {
-      setUser(null);
-    }
+    const res = await post("/logout");
+    if (!res.ok) throw new Error("Could not log out");
+    setUser(null);
   }, []);
 
   useEffect(() => {

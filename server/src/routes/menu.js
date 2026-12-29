@@ -1,12 +1,16 @@
 import express from "express";
 import { getItem } from "../controllers/menu.js";
+import asyncHandler from "../util/asyncHandler.js";
 
 const menuRouter = express.Router();
 
-menuRouter.get("/", (req, res) => getItem(req, res));
-menuRouter.get("/starters", (req, res) => getItem(req, res, "starter"));
-menuRouter.get("/pizzas", (req, res) => getItem(req, res, "main_dish"));
-menuRouter.get("/desserts", (req, res) => getItem(req, res, "desserts"));
-menuRouter.get("/drinks", (req, res) => getItem(req, res, "drinks"));
+const menuOf = (category) =>
+  asyncHandler((req, res) => getItem(req, res, category));
+
+menuRouter.get("/", menuOf());
+menuRouter.get("/starters", menuOf("starter"));
+menuRouter.get("/pizzas", menuOf("main_dish"));
+menuRouter.get("/desserts", menuOf("desserts"));
+menuRouter.get("/drinks", menuOf("drinks"));
 
 export default menuRouter;

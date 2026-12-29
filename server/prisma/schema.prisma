@@ -22,6 +22,20 @@ model User {
   updated_at DateTime @updatedAt
 
   placedOrders Order[]
+  sessions     Session[]
+}
+
+// One login on one device. Its id is inside the token cookie, and the token only
+// works while the row exists: logging out deletes the row.
+model Session {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model Restaurant {

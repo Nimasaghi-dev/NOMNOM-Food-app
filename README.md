@@ -273,8 +273,10 @@ On its first start the server fills an empty database with the three sample rest
 | `PORT` | Yes | Port the Express server listens on |
 | `DATABASE_URL` | Yes | PostgreSQL connection string used by Prisma |
 | `TOKEN_KEY` | Yes | Secret used to sign JWT tokens (32+ random characters) |
-| `CLIENT_URL` | Yes | Frontend URL allowed by CORS (`http://localhost:8080` in dev) |
-| `NODE_ENV` | Yes | `development` locally, `production` on a host |
+| `CLIENT_URL` | Yes | Frontend URL trusted by CORS and the CSRF check (`http://localhost:8080` in dev). Separate several with commas |
+| `NODE_ENV` | Yes | `development` locally, `production` on a host. Anything but `development` or `test` counts as production |
+| `TRUST_PROXY_HOPS` | In production | Number of reverse proxies in front of the server, for rate limiting. `0` when there are none |
+| `ENABLE_TEST_ROUTES` | No | `true` enables the e2e endpoint that **deletes all data**. Only works with `NODE_ENV=test` and a database with `test` in its name |
 | `SESSION_SECRET` | No | Listed in the example file; not read by the current code |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | No | Listed in the example file; Google login is not implemented |
 
@@ -311,7 +313,8 @@ Run from `server/`:
 | `npm start` | Apply pending migrations, then start Express |
 | `npm run prisma:migrate` | Create or update the tables after a schema change |
 | `npm run prisma:studio` | Browse the data in Prisma Studio |
-| `npm run seed` | Delete all restaurants, dishes, orders and reviews, then recreate the sample data. Users are kept |
+| `npm run seed` | Add the sample data to an empty database |
+| `npm run seed -- --reset` | **Delete** all restaurants, dishes, orders and reviews, then recreate the sample data. Users are kept |
 
 ---
 
@@ -328,7 +331,7 @@ All endpoints are prefixed with `/api`.
 | `POST` | `/api/logout` | — | Clear the JWT cookie. |
 | `POST` | `/api/` | — | Verify the JWT cookie. Returns `{ status, user }`. |
 
-The cookie lasts three days.
+The cookie lasts three days. Logging out ends the session on the server, for that device only.
 
 ### Restaurants
 
@@ -416,6 +419,7 @@ Defined in [`server/prisma/schema.prisma`](server/prisma/schema.prisma). All ids
 | Model | Fields | Relations |
 | --- | --- | --- |
 | `User` | `email` (unique), `username` (unique), `password` (bcrypt hash), `orders`, `reviews`, `created_at`, `updated_at` | has many `Order` |
+| `Session` | `expiresAt`, `createdAt`. One row per login; deleted at logout | belongs to `User` |
 | `Restaurant` | `name`, `slug` (unique), `cuisine`, `tagline`, `description`, `address`, `phone`, `email` (unique) | has many `Item`, `Order`, `Review` |
 | `Item` | `food_name`, `description`, `price`, `category` (`starter`, `main_dish`, `desserts`, `drinks`), `imgId`, `tags` (`V`, `VG`, `S`, `SIG`) | belongs to `Restaurant` |
 | `Order` | `total_amount`, `status` (default `pending`), `items` (JSON list of `{ id, name, price, quantity, imgId }`), `address`, `paymentMethod` (default `Cash`) | belongs to `User` and `Restaurant` (both optional) |
@@ -439,6 +443,17 @@ cd server && npm run test:watch
 cd client && npm run test:coverage
 cd server && npm run test:coverage
 ```
+
+The server tests in `src/__tests__` never touch a database. The integration tests run the API against a real PostgreSQL server. They need an empty, separate database with `test` in its name, and refuse any other:
+
+```bash
+cd server
+export TEST_DATABASE_URL=postgresql://user:password@localhost:5432/nomnom_test
+DATABASE_URL=$TEST_DATABASE_URL npx prisma migrate deploy
+npm run test:integration
+```
+
+GitHub Actions runs all of these for every push and pull request to `master`.
 
 The `cypress/` folder still holds the end-to-end specs of the starter template this project began from. They have not been updated for the current pages.
 
